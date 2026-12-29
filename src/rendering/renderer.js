@@ -3,9 +3,11 @@
 
   const { WORLD } = FH.Config;
 
-  function drawAtmosphere(ctx, state) {
+  function drawAtmosphere(ctx, state, env = {}) {
     const t = state.worldTime;
     const gust = state.current.gustFactor || 0;
+    const mistRgb = env.mistColor || '218, 240, 248';
+    const mistAlpha = env.mistAlpha !== undefined ? env.mistAlpha : 0.14;
 
     // Subtle glacier mist wisps along shoreline edges
     ctx.save();
@@ -18,8 +20,8 @@
       WORLD.channelTop + 18,
       260
     );
-    mistNorth.addColorStop(0, 'rgba(218, 240, 248, 0.14)');
-    mistNorth.addColorStop(1, 'rgba(218, 240, 248, 0)');
+    mistNorth.addColorStop(0, `rgba(${mistRgb}, ${mistAlpha})`);
+    mistNorth.addColorStop(1, `rgba(${mistRgb}, 0)`);
     ctx.fillStyle = mistNorth;
     ctx.fillRect(40, WORLD.channelTop - 40, 620, 160);
 
@@ -31,13 +33,31 @@
       WORLD.channelBottom - 16,
       250
     );
-    mistSouth.addColorStop(0, 'rgba(218, 240, 248, 0.13)');
-    mistSouth.addColorStop(1, 'rgba(218, 240, 248, 0)');
+    mistSouth.addColorStop(0, `rgba(${mistRgb}, ${(mistAlpha * 0.92).toFixed(3)})`);
+    mistSouth.addColorStop(1, `rgba(${mistRgb}, 0)`);
     ctx.fillStyle = mistSouth;
     ctx.fillRect(460, WORLD.channelBottom - 120, 600, 160);
 
+    // Aurora Borealis shimmer across the fjord on night/maelstrom routes
+    if (env.aurora) {
+      const auroraShift = Math.sin(t * 0.35) * 90;
+      const aurora = ctx.createRadialGradient(
+        560 + auroraShift,
+        WORLD.height * 0.48,
+        30,
+        560 + auroraShift,
+        WORLD.height * 0.48,
+        380
+      );
+      aurora.addColorStop(0, 'rgba(78, 214, 176, 0.16)');
+      aurora.addColorStop(0.55, 'rgba(86, 178, 216, 0.08)');
+      aurora.addColorStop(1, 'rgba(78, 214, 176, 0)');
+      ctx.fillStyle = aurora;
+      ctx.fillRect(100, WORLD.channelTop, 960, WORLD.channelBottom - WORLD.channelTop);
+    }
+
     // Light Nordic snow flurries accelerating with fjord gusts
-    const flakeCount = 34;
+    const flakeCount = env.snowFlakes !== undefined ? env.snowFlakes : 34;
     const windSpeedX = 28 + gust * 115;
     const fallSpeedY = 18 + gust * 14;
     ctx.fillStyle = `rgba(236, 248, 252, ${(0.28 + gust * 0.22).toFixed(3)})`;
@@ -103,9 +123,12 @@
       ctx.rect(0, 0, WORLD.width, WORLD.height);
       ctx.clip();
 
+      const stage = FH.Config.STAGES[state.stageIndex] || FH.Config.STAGES[0];
+      const env = stage.environment || {};
+
       // 1. Icy glacial water, granite cliffs, glaciers & timber dock station
-      FH.WaterRenderer.draw(ctx, state, palette);
-      FH.BackgroundRenderer.drawBanks(ctx, palette);
+      FH.WaterRenderer.draw(ctx, state, palette, env);
+      FH.BackgroundRenderer.drawBanks(ctx, palette, env);
       FH.BackgroundRenderer.drawDock(ctx, state, palette);
 
       // 2. Obstacles (sea stacks, pack icebergs, drift logs)
@@ -145,8 +168,8 @@
         ctx.fill();
       }
 
-      // 6. Floating glacier mist & gust-reactive snow flurries
-      drawAtmosphere(ctx, state);
+      // 6. Floating glacier mist, aurora & gust-reactive snow flurries
+      drawAtmosphere(ctx, state, env);
 
       // 7. Floating status texts
       ctx.font = '700 18px "Segoe UI", system-ui, sans-serif';

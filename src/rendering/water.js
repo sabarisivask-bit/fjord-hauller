@@ -152,17 +152,17 @@
     }
   }
 
-  function draw(ctx, state, palette) {
+  function draw(ctx, state, palette, env = {}) {
     const channelHeight = WORLD.channelBottom - WORLD.channelTop;
 
-    // Deep glacial fjord water gradient
+    // Deep glacial fjord water gradient (themed per route)
     const grad = ctx.createLinearGradient(0, WORLD.channelTop, 0, WORLD.channelBottom);
-    grad.addColorStop(0, palette.waterAbyss);
-    grad.addColorStop(0.14, palette.waterDeep);
-    grad.addColorStop(0.45, palette.waterMid);
-    grad.addColorStop(0.55, palette.waterGlacial);
-    grad.addColorStop(0.86, palette.waterDeep);
-    grad.addColorStop(1, palette.waterAbyss);
+    grad.addColorStop(0, env.waterAbyss || palette.waterAbyss);
+    grad.addColorStop(0.14, env.waterDeep || palette.waterDeep);
+    grad.addColorStop(0.45, env.waterMid || palette.waterMid);
+    grad.addColorStop(0.55, env.waterGlacial || palette.waterGlacial);
+    grad.addColorStop(0.86, env.waterDeep || palette.waterDeep);
+    grad.addColorStop(1, env.waterAbyss || palette.waterAbyss);
 
     ctx.fillStyle = grad;
     ctx.fillRect(0, WORLD.channelTop, WORLD.width, channelHeight);

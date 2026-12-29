@@ -102,12 +102,12 @@
     ctx.restore();
   }
 
-  function drawBanks(ctx, palette) {
+  function drawBanks(ctx, palette, env = {}) {
     // North granite cliff bank
-    ctx.fillStyle = palette.cliffDark;
+    ctx.fillStyle = env.cliffDark || palette.cliffDark;
     ctx.fillRect(0, 0, WORLD.width, WORLD.channelTop);
 
-    ctx.fillStyle = palette.cliffMid;
+    ctx.fillStyle = env.cliffMid || palette.cliffMid;
     ctx.beginPath();
     ctx.moveTo(0, WORLD.channelTop - 10);
     for (let x = 0; x <= WORLD.width; x += 56) {
@@ -133,7 +133,7 @@
 
     // North snowpack blanket
     ctx.fillStyle = palette.snow;
-    ctx.globalAlpha = 0.34;
+    ctx.globalAlpha = env.snowAlpha !== undefined ? env.snowAlpha : 0.34;
     ctx.beginPath();
     ctx.moveTo(0, 34);
     for (let x = 0; x <= WORLD.width; x += 48) {
@@ -146,10 +146,10 @@
     ctx.globalAlpha = 1;
 
     // South granite cliff bank
-    ctx.fillStyle = palette.cliffDark;
+    ctx.fillStyle = env.cliffDark || palette.cliffDark;
     ctx.fillRect(0, WORLD.channelBottom, WORLD.width, WORLD.height - WORLD.channelBottom);
 
-    ctx.fillStyle = palette.cliffMid;
+    ctx.fillStyle = env.cliffMid || palette.cliffMid;
     ctx.beginPath();
     ctx.moveTo(0, WORLD.channelBottom + 12);
     for (let x = 0; x <= WORLD.width; x += 56) {
