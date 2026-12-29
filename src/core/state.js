@@ -72,6 +72,16 @@
       tension: 0,
       overTensionTimer: 0,
       isHauling: false,
+      isBraking: false,
+      capstanGear: 'low', // 'low' | 'high'
+      anchor: {
+        status: 'stowed', // 'stowed' | 'dropping' | 'set' | 'raising'
+        progress: 0, // 0 = stowed, 1 = fully dropped on fjord bed
+        scope: 'short', // 'short' | 'long'
+        x: WORLD.bargeStartX + 22,
+        y: WORLD.height / 2,
+        strain: 0, // 0..100
+      },
       distanceMeters: Math.max(
         0,
         Math.round((WORLD.bargeDockThresholdX - WORLD.bargeStartX) * WORLD.metersPerPixel)

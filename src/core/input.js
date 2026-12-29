@@ -2,7 +2,8 @@
   'use strict';
 
   /**
-   * Unified keyboard, pointer, and touch input state.
+   * Unified keyboard, pointer, and touch input state for capstan,
+   * hawser brake, steering rudder, and anchor chain controls.
    */
   class InputManager {
     constructor(canvas, eventBus) {
@@ -12,6 +13,7 @@
       this.keys = new Set();
       this.pointerHaul = false;
       this.touchHaul = false;
+      this.touchBrake = false;
       this.touchUp = false;
       this.touchDown = false;
 
@@ -19,6 +21,7 @@
       this._boundKeyUp = this._onKeyUp.bind(this);
       this._boundPointerDown = this._onPointerDown.bind(this);
       this._boundPointerUp = this._onPointerUp.bind(this);
+      this._boundContextMenu = this._onContextMenu.bind(this);
       this._boundBlur = this._onBlur.bind(this);
       this._touchCleanup = [];
 
@@ -30,6 +33,7 @@
       window.addEventListener('keyup', this._boundKeyUp);
       window.addEventListener('blur', this._boundBlur);
       this.canvas.addEventListener('pointerdown', this._boundPointerDown);
+      this.canvas.addEventListener('contextmenu', this._boundContextMenu);
       window.addEventListener('pointerup', this._boundPointerUp);
       window.addEventListener('pointercancel', this._boundPointerUp);
     }
@@ -79,6 +83,18 @@
           this.eventBus.emit('action:menu-nav', -1);
         } else if (code === 'ArrowRight' || code === 'KeyD') {
           this.eventBus.emit('action:menu-nav', 1);
+        } else if (code === 'KeyF' || code === 'KeyC') {
+          this.eventBus.emit('action:toggle-anchor');
+        } else if (code === 'KeyG') {
+          this.eventBus.emit('action:toggle-gear');
+        } else if (code === 'Digit1') {
+          this.eventBus.emit('action:set-gear', 'low');
+        } else if (code === 'Digit2') {
+          this.eventBus.emit('action:set-gear', 'high');
+        } else if (code === 'KeyQ') {
+          this.eventBus.emit('action:set-scope', 'short');
+        } else if (code === 'KeyE') {
+          this.eventBus.emit('action:set-scope', 'long');
         }
       }
 
@@ -90,8 +106,15 @@
     }
 
     _onPointerDown(event) {
-      if (event.button !== 0) return;
-      this.pointerHaul = true;
+      if (event.button === 0) {
+        this.pointerHaul = true;
+      } else if (event.button === 2) {
+        this.eventBus.emit('action:toggle-anchor');
+      }
+    }
+
+    _onContextMenu(event) {
+      event.preventDefault();
     }
 
     _onPointerUp() {
@@ -102,6 +125,7 @@
       this.keys.clear();
       this.pointerHaul = false;
       this.touchHaul = false;
+      this.touchBrake = false;
       this.touchUp = false;
       this.touchDown = false;
     }
@@ -114,6 +138,11 @@
         this.pointerHaul ||
         this.touchHaul;
 
+      const braking =
+        this.keys.has('ShiftLeft') ||
+        this.keys.has('ShiftRight') ||
+        this.touchBrake;
+
       let steerY = 0;
       if (this.keys.has('KeyW') || this.keys.has('ArrowUp') || this.touchUp) {
         steerY -= 1;
@@ -122,7 +151,7 @@
         steerY += 1;
       }
 
-      return { hauling, steerY };
+      return { hauling, braking, steerY };
     }
 
     destroy() {
@@ -130,6 +159,7 @@
       window.removeEventListener('keyup', this._boundKeyUp);
       window.removeEventListener('blur', this._boundBlur);
       this.canvas.removeEventListener('pointerdown', this._boundPointerDown);
+      this.canvas.removeEventListener('contextmenu', this._boundContextMenu);
       window.removeEventListener('pointerup', this._boundPointerUp);
       window.removeEventListener('pointercancel', this._boundPointerUp);
       this._touchCleanup.forEach((fn) => fn());

@@ -85,6 +85,11 @@
         tensionPct: document.getElementById('hud-tension-pct'),
         tensionFill: document.getElementById('hud-tension-fill'),
         tensionTrack: document.getElementById('hud-tension-track'),
+        gearPill: document.getElementById('hud-gear-pill'),
+        anchorPill: document.getElementById('hud-anchor-pill'),
+        chainRow: document.getElementById('hud-chain-row'),
+        chainFill: document.getElementById('hud-chain-fill'),
+        scopeLabel: document.getElementById('hud-scope-label'),
         hullPips: document.querySelectorAll('#hud-hull .hull-pip'),
         score: document.getElementById('hud-score'),
         btnMute: document.getElementById('btn-mute'),
@@ -145,6 +150,10 @@
         endBest: document.getElementById('end-best'),
         btnRetry: document.getElementById('btn-retry'),
 
+        btnGear: document.getElementById('btn-gear'),
+        btnScope: document.getElementById('btn-scope'),
+        btnAnchor: document.getElementById('btn-anchor'),
+        touchBrake: document.getElementById('touch-brake'),
         touchUp: document.getElementById('touch-up'),
         touchDown: document.getElementById('touch-down'),
         touchHaul: document.getElementById('touch-haul'),
@@ -175,11 +184,15 @@
       bindClick('btn-menu-end', 'action:return-menu');
       bindClick('btn-mute', 'action:toggle-mute');
       bindClick('btn-pause', 'action:toggle-pause');
+      bindClick('btn-gear', 'action:toggle-gear');
+      bindClick('btn-scope', 'action:toggle-scope');
+      bindClick('btn-anchor', 'action:toggle-anchor');
 
       if (this.el.btnResetProgress) {
         this.el.btnResetProgress.addEventListener('click', () => this._handleResetClick());
       }
 
+      input.bindHoldButton(this.el.touchBrake, 'touchBrake');
       input.bindHoldButton(this.el.touchUp, 'touchUp');
       input.bindHoldButton(this.el.touchDown, 'touchDown');
       input.bindHoldButton(this.el.touchHaul, 'touchHaul');
@@ -457,6 +470,45 @@
         state.tension >= PHYSICS.warningTension && state.tension < PHYSICS.dangerTension
       );
       this.el.tensionFill.classList.toggle('danger', state.tension >= PHYSICS.dangerTension);
+
+      // Rig controls status (capstan gear, anchor chain & scope)
+      const isHighGear = state.capstanGear === 'high';
+      this.el.gearPill.textContent = isHighGear ? 'HIGH GEAR' : 'LOW GEAR';
+      this.el.gearPill.className = `rig-pill ${isHighGear ? 'gear-high' : 'gear-low'}`;
+      this.el.btnGear.textContent = isHighGear ? 'HIGH' : 'LOW';
+      this.el.btnGear.classList.toggle('gear-high-active', isHighGear);
+
+      const anchor = state.anchor;
+      const anchorActive = anchor.status !== 'stowed';
+      if (anchor.status === 'set') {
+        this.el.anchorPill.textContent = 'ANCHOR SET';
+        this.el.anchorPill.className = 'rig-pill anchor-set';
+        this.el.btnAnchor.textContent = 'RAISE';
+      } else if (anchor.status === 'dropping') {
+        this.el.anchorPill.textContent = 'DROPPING';
+        this.el.anchorPill.className = 'rig-pill anchor-moving';
+        this.el.btnAnchor.textContent = 'RAISE';
+      } else if (anchor.status === 'raising') {
+        this.el.anchorPill.textContent = 'HEAVING';
+        this.el.anchorPill.className = 'rig-pill anchor-moving';
+        this.el.btnAnchor.textContent = 'DROP';
+      } else {
+        this.el.anchorPill.textContent = 'ANCHOR UP';
+        this.el.anchorPill.className = 'rig-pill anchor-stowed';
+        this.el.btnAnchor.textContent = 'ANCHOR';
+      }
+      this.el.btnAnchor.classList.toggle('active', anchor.status === 'set' || anchor.status === 'dropping');
+
+      const scopeLabel = anchor.scope === 'long' ? 'LONG' : 'SHORT';
+      this.el.scopeLabel.textContent = scopeLabel;
+      this.el.btnScope.textContent = scopeLabel;
+      this.el.btnScope.classList.toggle('active', anchor.scope === 'long');
+
+      this.el.chainRow.classList.toggle('hidden', !anchorActive);
+      const strainPct = Math.round(anchor.strain);
+      this.el.chainFill.style.width = `${strainPct}%`;
+      this.el.chainFill.classList.toggle('warn', anchor.strain >= 55 && anchor.strain < 80);
+      this.el.chainFill.classList.toggle('danger', anchor.strain >= 80);
 
       this.el.hullPips.forEach((pip, idx) => {
         pip.classList.toggle('active', idx < state.hull);

@@ -73,7 +73,122 @@ body {
 .hud-meter-header {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  gap: 8px;
+}
+
+.rig-status-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rig-pill {
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.rig-pill.gear-low {
+  background: rgba(78, 184, 154, 0.18);
+  color: #7ee3c4;
+  border-color: rgba(78, 184, 154, 0.36);
+}
+
+.rig-pill.gear-high {
+  background: rgba(233, 184, 68, 0.2);
+  color: #f6d071;
+  border-color: rgba(233, 184, 68, 0.42);
+}
+
+.rig-pill.anchor-stowed {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-mist);
+}
+
+.rig-pill.anchor-set {
+  background: rgba(98, 179, 219, 0.24);
+  color: #9ad8f7;
+  border-color: rgba(98, 179, 219, 0.48);
+}
+
+.rig-pill.anchor-moving {
+  background: rgba(230, 179, 106, 0.2);
+  color: var(--color-brass-bright);
+  border-color: rgba(230, 179, 106, 0.42);
+}
+
+.chain-meter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.chain-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.chain-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #8fd2f4;
+  transition: width 60ms linear, background-color 120ms ease;
+}
+
+.chain-fill.warn {
+  background: var(--color-warn);
+}
+
+.chain-fill.danger {
+  background: var(--color-danger);
+}
+
+.chain-scope-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #9ad8f7;
+}
+
+.rig-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 6px;
+}
+
+.rig-action-btn {
+  width: auto;
+  min-width: 68px;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.rig-action-btn.active {
+  background: rgba(98, 179, 219, 0.28);
+  border-color: #8fd2f4;
+  color: #e9f7fc;
+}
+
+.rig-action-btn.gear-high-active {
+  background: rgba(233, 184, 68, 0.24);
+  border-color: var(--color-warn);
+  color: #fbe09c;
+}
+
+.rig-action-btn.brake-btn.pressed {
+  background: rgba(143, 210, 244, 0.34);
+  border-color: #8fd2f4;
 }
 
 .hud-label {

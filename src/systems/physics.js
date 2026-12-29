@@ -11,23 +11,68 @@
     const barge = state.barge;
     const capstan = state.capstan;
     const current = state.current;
+    const anchor = state.anchor;
+    const gear = PHYSICS.gears[state.capstanGear] || PHYSICS.gears.low;
+    const scope = PHYSICS.anchor.scopes[anchor.scope] || PHYSICS.anchor.scopes.short;
 
-    state.isHauling = input.hauling;
+    // Braking overrides active hauling so easing tension is instant and reliable
+    state.isBraking = Boolean(input.braking);
+    state.isHauling = Boolean(input.hauling && !state.isBraking);
 
     // 1. Update barge wake and invulnerability timer
     if (barge.invulnTimer > 0) {
       barge.invulnTimer = Math.max(0, barge.invulnTimer - dt);
     }
 
-    // 2. Tension dynamics (scaled by current stage difficulty tier)
+    // 1b. Advance anchor drop / raise transition
+    if (anchor.status === 'dropping') {
+      anchor.progress += dt / PHYSICS.anchor.dropDuration;
+      if (anchor.progress >= 1) {
+        anchor.progress = 1;
+        anchor.status = 'set';
+        eventBus.emit('fx:splash', { x: anchor.x, y: anchor.y, count: 10 });
+        eventBus.emit('fx:text', {
+          x: barge.x,
+          y: barge.y - 42,
+          text: 'ANCHOR SET',
+          color: '#8fd2f4',
+        });
+      }
+    } else if (anchor.status === 'raising') {
+      anchor.progress -= dt / PHYSICS.anchor.raiseDuration;
+      if (anchor.progress <= 0) {
+        anchor.progress = 0;
+        anchor.status = 'stowed';
+        eventBus.emit('fx:text', {
+          x: barge.x,
+          y: barge.y - 42,
+          text: 'ANCHOR UP',
+          color: '#e8f1f2',
+        });
+      }
+    }
+
+    const isAnchored = anchor.status === 'set' || anchor.status === 'dropping';
+
+    // 2. Capstan tension dynamics (scaled by route tier, gear & anchor state)
     const stage = FH.Config.STAGES[state.stageIndex] || FH.Config.STAGES[0];
     const tensionMult = stage.tensionBuildMultiplier || 1.0;
 
-    if (input.hauling) {
+    if (state.isHauling) {
       const gustExtra = current.gustFactor * PHYSICS.tensionBuildRate * PHYSICS.tensionGustMultiplier;
-      state.tension += (PHYSICS.tensionBuildRate * tensionMult + gustExtra) * dt;
-      capstan.spinSpeed += (4.8 - capstan.spinSpeed) * Math.min(1, dt * 8);
+      const anchorExtra = isAnchored ? PHYSICS.anchor.chainHaulTensionMult : 1.0;
+      state.tension +=
+        (PHYSICS.tensionBuildRate * tensionMult * gear.tensionMult + gustExtra) *
+        anchorExtra *
+        dt;
+      capstan.spinSpeed += (gear.spinSpeed - capstan.spinSpeed) * Math.min(1, dt * 8);
       eventBus.emit('audio:crank', state.tension / PHYSICS.maxTension);
+    } else if (state.isBraking) {
+      state.tension -= PHYSICS.brakeCoolRate * dt;
+      capstan.spinSpeed += (-1.8 - capstan.spinSpeed) * Math.min(1, dt * 7);
+      if (state.tension > 4) {
+        eventBus.emit('audio:brake');
+      }
     } else {
       state.tension -= PHYSICS.tensionCoolRate * dt;
       capstan.spinSpeed += (0 - capstan.spinSpeed) * Math.min(1, dt * 5);
@@ -45,7 +90,11 @@
     if (state.tension >= PHYSICS.maxTension) {
       state.overTensionTimer += dt;
       if (state.overTensionTimer >= PHYSICS.tensionSnapGrace) {
-        eventBus.emit('game:over', { reason: 'Hawser Snapped! Ease off before tension hits 100%.' });
+        eventBus.emit('game:over', {
+          reason: isAnchored
+            ? 'Hawser Snapped! Raise the anchor before hauling.'
+            : 'Hawser Snapped! Ease off or hold Shift to release tension.',
+        });
         return;
       }
     } else {
@@ -64,19 +113,60 @@
     let ax = current.vx;
     let ay = current.vy + input.steerY * PHYSICS.steerForce;
 
-    if (input.hauling) {
+    if (state.isHauling) {
       const tensionScale = 0.85 + 0.35 * (state.tension / PHYSICS.maxTension);
-      ax += dirX * PHYSICS.haulForce * tensionScale;
-      ay += dirY * PHYSICS.haulForce * tensionScale * 0.45;
+      const anchorResist = isAnchored ? 0.22 : 1.0;
+      ax += dirX * PHYSICS.haulForce * gear.haulMult * tensionScale * anchorResist;
+      ay += dirY * PHYSICS.haulForce * gear.haulMult * tensionScale * 0.45 * anchorResist;
+    } else if (state.isBraking) {
+      ax += current.vx * PHYSICS.brakeDriftFactor;
     } else {
       ax += current.vx * PHYSICS.slackDriftFactor;
     }
 
-    // Integrate velocity & apply water drag
+    // Anchor chain seabed holding tether & strain
+    if (isAnchored) {
+      const adx = anchor.x - bow.x;
+      const ady = anchor.y - bow.y;
+      const anchorDist = Math.hypot(adx, ady);
+
+      if (anchorDist > scope.radius) {
+        const excess = anchorDist - scope.radius;
+        const nx = adx / (anchorDist || 1);
+        const ny = ady / (anchorDist || 1);
+        const pull = excess * scope.springK * 6.5;
+        ax += nx * pull;
+        ay += ny * pull;
+
+        const haulingMult = state.isHauling ? 1.85 : 1.0;
+        anchor.strain +=
+          PHYSICS.anchor.chainStrainBuild *
+          scope.strainMult *
+          haulingMult *
+          (0.6 + current.gustFactor * 0.8) *
+          dt;
+      } else {
+        anchor.strain -= PHYSICS.anchor.chainStrainCool * dt;
+      }
+
+      if (state.isHauling) {
+        anchor.strain += PHYSICS.anchor.chainStrainBuild * 0.7 * dt;
+      }
+      anchor.strain = clamp(anchor.strain, 0, 100);
+    } else {
+      anchor.strain = Math.max(0, anchor.strain - PHYSICS.anchor.chainStrainCool * 1.4 * dt);
+      anchor.x = bow.x;
+      anchor.y = bow.y;
+    }
+
+    // Integrate velocity & apply water drag (plus heavy seabed holding drag if anchored)
+    const dragX = PHYSICS.waterDragX + (isAnchored ? PHYSICS.anchor.holdDragBonus : 0);
+    const dragY = PHYSICS.waterDragY + (isAnchored ? PHYSICS.anchor.holdDragBonus * 0.75 : 0);
+
     barge.vx += ax * dt;
     barge.vy += ay * dt;
-    barge.vx *= Math.max(0, 1 - PHYSICS.waterDragX * dt);
-    barge.vy *= Math.max(0, 1 - PHYSICS.waterDragY * dt);
+    barge.vx *= Math.max(0, 1 - dragX * dt);
+    barge.vy *= Math.max(0, 1 - dragY * dt);
 
     barge.vx = clamp(barge.vx, -PHYSICS.maxSpeedX, PHYSICS.maxSpeedX);
     barge.vy = clamp(barge.vy, -PHYSICS.maxSpeedY, PHYSICS.maxSpeedY);

@@ -80,13 +80,20 @@
     ctx.restore();
   }
 
-  function draw(ctx, capstan, palette, tension) {
+  function draw(ctx, capstan, palette, tension, opts = {}) {
     const ratio = Math.min(1, tension / PHYSICS.maxTension);
+    const gear = opts.gear || 'low';
+    const isBraking = Boolean(opts.isBraking);
     ctx.save();
     ctx.translate(capstan.x, capstan.y);
 
-    // Subtle stress halo around capstan rig when tension is high
-    if (ratio > 0.68) {
+    // Subtle stress / brake halo around capstan rig
+    if (isBraking) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 58, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(143, 210, 244, 0.22)';
+      ctx.fill();
+    } else if (ratio > 0.68) {
       const pulse = 0.24 + 0.16 * Math.sin(performance.now() * 0.018);
       ctx.beginPath();
       ctx.arc(0, 0, 56, 0, Math.PI * 2);
@@ -235,6 +242,15 @@
     ctx.beginPath();
     ctx.arc(-2.5, -2.5, 3.2, 0, Math.PI * 2);
     ctx.fill();
+
+    // Compact diegetic gear & brake LED pill on rig platform
+    ctx.fillStyle = isBraking ? '#8fd2f4' : gear === 'high' ? '#f6d071' : '#7ee3c4';
+    ctx.beginPath();
+    ctx.arc(28, 34, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = palette.ironDark;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
 
     ctx.restore();
   }

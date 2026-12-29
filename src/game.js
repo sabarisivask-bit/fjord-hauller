@@ -39,6 +39,11 @@
       this.eventBus.on('action:restart-stage', () => this.restartStage());
       this.eventBus.on('action:return-menu', () => this.returnToMenu());
       this.eventBus.on('action:reset-progress', () => this.resetProgress());
+      this.eventBus.on('action:toggle-anchor', () => this.toggleAnchor());
+      this.eventBus.on('action:toggle-gear', () => this.toggleGear());
+      this.eventBus.on('action:set-gear', (gear) => this.setGear(gear));
+      this.eventBus.on('action:set-scope', (scope) => this.setAnchorScope(scope));
+      this.eventBus.on('action:toggle-scope', () => this.toggleAnchorScope());
       this.eventBus.on('action:toggle-pause', () => this.togglePause());
       this.eventBus.on('action:escape', () => this.handleEscape());
       this.eventBus.on('action:menu-nav', (dir) => this.navigateRoutes(dir));
@@ -49,6 +54,7 @@
       this.eventBus.on('game:over', ({ reason }) => this.handleGameOver(reason));
 
       this.eventBus.on('audio:crank', (ratio) => this.audio.playCrankTick(ratio));
+      this.eventBus.on('audio:brake', () => this.audio.playBrakeEase());
       this.eventBus.on('audio:bump', () => this.audio.playBump());
       this.eventBus.on('audio:gust', () => this.audio.playGustHorn());
 
@@ -101,6 +107,16 @@
       this.state.overTensionTimer = 0;
       this.state.maxTensionReached = 0;
       this.state.isHauling = false;
+      this.state.isBraking = false;
+      this.state.capstanGear = 'low';
+      this.state.anchor = {
+        status: 'stowed',
+        progress: 0,
+        scope: 'short',
+        x: WORLD.bargeStartX + 36,
+        y: WORLD.height / 2,
+        strain: 0,
+      };
       this.state.endReason = '';
       this.state.particles = [];
       this.state.floatingTexts = [];
@@ -196,6 +212,68 @@
       this.state.selectedStageIndex = 0;
       this.loadStage(0, { preserveScore: false, resetTries: true, recordTry: false });
       this.hud.sync(this.state);
+    }
+
+    toggleAnchor() {
+      if (this.state.mode !== 'playing') return;
+      this.audio.unlock();
+      const anchor = this.state.anchor;
+      const bow = FH.Barge.getBowAnchor(this.state.barge);
+
+      if (anchor.status === 'stowed' || anchor.status === 'raising') {
+        anchor.status = 'dropping';
+        if (anchor.progress <= 0.05) {
+          anchor.x = bow.x;
+          anchor.y = bow.y;
+        }
+        this.audio.playAnchorDrop();
+        this.spawnFloatingText(this.state.barge.x, this.state.barge.y - 36, 'DROPPING', '#8fd2f4');
+      } else {
+        anchor.status = 'raising';
+        this.audio.playAnchorRaise();
+        this.spawnFloatingText(this.state.barge.x, this.state.barge.y - 36, 'HEAVING UP', '#e6b36a');
+      }
+      this.hud.sync(this.state);
+    }
+
+    setGear(gearKey) {
+      if (this.state.mode !== 'playing') return;
+      if (!PHYSICS.gears[gearKey] || this.state.capstanGear === gearKey) return;
+      this.audio.unlock();
+      this.state.capstanGear = gearKey;
+      this.audio.playGearShift(gearKey === 'high');
+      this.spawnFloatingText(
+        this.state.capstan.x - 10,
+        this.state.capstan.y - 60,
+        gearKey === 'high' ? 'HIGH GEAR' : 'LOW GEAR',
+        gearKey === 'high' ? '#f6d071' : '#7ee3c4'
+      );
+      this.hud.sync(this.state);
+    }
+
+    toggleGear() {
+      const next = this.state.capstanGear === 'low' ? 'high' : 'low';
+      this.setGear(next);
+    }
+
+    setAnchorScope(scopeKey) {
+      if (this.state.mode !== 'playing') return;
+      if (!PHYSICS.anchor.scopes[scopeKey] || this.state.anchor.scope === scopeKey) return;
+      this.audio.unlock();
+      this.state.anchor.scope = scopeKey;
+      this.audio.playScopeChange();
+      this.spawnFloatingText(
+        this.state.barge.x,
+        this.state.barge.y - 42,
+        scopeKey === 'long' ? 'LONG CHAIN' : 'SHORT CHAIN',
+        '#c2e6f2'
+      );
+      this.hud.sync(this.state);
+    }
+
+    toggleAnchorScope() {
+      const next = this.state.anchor.scope === 'short' ? 'long' : 'short';
+      this.setAnchorScope(next);
     }
 
     togglePause() {

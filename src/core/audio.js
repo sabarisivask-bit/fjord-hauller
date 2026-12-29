@@ -9,6 +9,7 @@
       this.ctx = null;
       this.muted = false;
       this._lastCrankTime = 0;
+      this._lastBrakeTime = 0;
     }
 
     unlock() {
@@ -68,6 +69,49 @@
         type: 'triangle',
         gain: 0.045 + tensionRatio * 0.03,
       });
+    }
+
+    playBrakeEase() {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now - this._lastBrakeTime < 0.18) return;
+      this._lastBrakeTime = now;
+
+      this._playTone({
+        freq: 260,
+        endFreq: 130,
+        duration: 0.09,
+        type: 'sine',
+        gain: 0.03,
+      });
+    }
+
+    playGearShift(isHigh) {
+      this._playTone({
+        freq: isHigh ? 320 : 210,
+        endFreq: isHigh ? 480 : 155,
+        duration: 0.09,
+        type: 'square',
+        gain: 0.045,
+      });
+    }
+
+    playAnchorDrop() {
+      this._playTone({ freq: 180, endFreq: 55, duration: 0.28, type: 'sawtooth', gain: 0.09 });
+      setTimeout(() => {
+        this._playTone({ freq: 290, endFreq: 120, duration: 0.12, type: 'triangle', gain: 0.07 });
+      }, 95);
+    }
+
+    playAnchorRaise() {
+      this._playTone({ freq: 150, endFreq: 260, duration: 0.16, type: 'triangle', gain: 0.07 });
+      setTimeout(() => {
+        this._playTone({ freq: 220, endFreq: 340, duration: 0.15, type: 'triangle', gain: 0.065 });
+      }, 130);
+    }
+
+    playScopeChange() {
+      this._playTone({ freq: 260, endFreq: 220, duration: 0.08, type: 'triangle', gain: 0.05 });
     }
 
     playBump() {

@@ -35,11 +35,29 @@
     tensionSnapGrace: 0.25,
     warningTension: 72,
     dangerTension: 82,
+    brakeCoolRate: 78,
+    brakeDriftFactor: 0.78,
     hitInvulnDuration: 1.15,
     bargeMaxHull: 3,
     bargeRadius: 28,
     maxSpeedX: 230,
     maxSpeedY: 220,
+    gears: {
+      low: { key: 'low', label: 'LOW', haulMult: 0.92, tensionMult: 0.78, spinSpeed: 3.8 },
+      high: { key: 'high', label: 'HIGH', haulMult: 1.34, tensionMult: 1.34, spinSpeed: 7.0 },
+    },
+    anchor: {
+      raiseDuration: 0.55,
+      dropDuration: 0.28,
+      holdDragBonus: 7.5,
+      chainHaulTensionMult: 1.75,
+      chainStrainBuild: 44,
+      chainStrainCool: 36,
+      scopes: {
+        short: { key: 'short', label: 'SHORT', radius: 22, springK: 14, strainMult: 1.25 },
+        long: { key: 'long', label: 'LONG', radius: 62, springK: 7.5, strainMult: 0.78 },
+      },
+    },
   };
 
   /**

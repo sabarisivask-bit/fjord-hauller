@@ -225,9 +225,110 @@
     ctx.restore();
   }
 
+  /**
+   * Draws the seabed fluke anchor, scope holding circle, and iron link chain
+   * whenever the anchor is deployed or being raised.
+   */
+  function drawAnchorChain(ctx, barge, anchor, palette, worldTime) {
+    if (!anchor || anchor.status === 'stowed' || anchor.progress <= 0.01) {
+      return;
+    }
+
+    const scopeDef = PHYSICS.anchor.scopes[anchor.scope] || PHYSICS.anchor.scopes.short;
+    const bow = getBowAnchor(barge);
+    const strainRatio = Math.min(1, anchor.strain / 100);
+
+    const endX = bow.x + (anchor.x - bow.x) * anchor.progress;
+    const endY = bow.y + (anchor.y - bow.y) * anchor.progress;
+
+    ctx.save();
+
+    // Subtle translucent holding-scope ring around seabed anchor
+    if (anchor.status === 'set') {
+      ctx.strokeStyle =
+        strainRatio > 0.65
+          ? 'rgba(233, 169, 68, 0.36)'
+          : 'rgba(143, 210, 244, 0.26)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(anchor.x, anchor.y, scopeDef.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Seabed anchor fluke silhouette visible beneath icy water
+    ctx.save();
+    ctx.translate(endX, endY);
+    const wobble = anchor.status === 'set' ? 0 : Math.sin(worldTime * 16) * 0.14;
+    ctx.rotate(wobble);
+
+    // Water disturbance ring
+    ctx.strokeStyle = 'rgba(218, 242, 248, 0.3)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12 + Math.sin(worldTime * 3) * 1.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Iron fluke anchor icon
+    ctx.strokeStyle = strainRatio > 0.7 ? palette.warn : palette.ironLight;
+    ctx.fillStyle = palette.ironDark;
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    // Shank & stock
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(0, 9);
+    ctx.moveTo(-6, -6);
+    ctx.lineTo(6, -6);
+    ctx.stroke();
+    // Flukes
+    ctx.beginPath();
+    ctx.arc(0, 1, 9, Math.PI * 0.18, Math.PI * 0.82);
+    ctx.stroke();
+    // Ring eye
+    ctx.beginPath();
+    ctx.arc(0, -10, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Heavy iron-link chain from bow hawsepipe to seabed anchor
+    const dx = endX - bow.x;
+    const dy = endY - bow.y;
+    const dist = Math.hypot(dx, dy);
+    const links = Math.max(3, Math.floor(dist / 7));
+    const chainColor =
+      strainRatio > 0.75
+        ? palette.danger
+        : strainRatio > 0.45
+          ? palette.warn
+          : '#9db4be';
+
+    for (let i = 0; i <= links; i++) {
+      const t = i / links;
+      const lx = bow.x + dx * t;
+      const ly = bow.y + dy * t + Math.sin(t * Math.PI) * (1 - strainRatio) * 6;
+      const ang = Math.atan2(dy, dx);
+
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(ang);
+      ctx.strokeStyle = i % 2 === 0 ? chainColor : palette.ironMid;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 3.6, 2.1, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   FH.Barge = {
     create,
     getBowAnchor,
+    drawAnchorChain,
     draw,
   };
 })(window.FjordHauler = window.FjordHauler || {});

@@ -17,7 +17,11 @@ No build step or dependencies are required.
 
 | Action | Input |
 | --- | --- |
-| Crank Capstan (Haul) | Hold `Space`, `D`, `→`, or Left Mouse / Touch `HAUL` |
+| Crank Capstan (Haul) | Hold `Space`, `D`, `→`, Left Mouse, or Touch `HAUL` |
+| Ease / Brake Hawser | Hold `Shift` or Touch `EASE` (rapidly bleeds tension) |
+| Switch Capstan Gear (`LOW` / `HIGH`) | `G`, `1` (`LOW` torque), `2` (`HIGH` speed), or Touch `LOW`/`HIGH` |
+| Drop / Raise Anchor Chain | `F`, `C`, Right-Click canvas, or Touch `ANCHOR`/`RAISE` |
+| Set Chain Scope (`SHORT` / `LONG`) | `Q` (`SHORT`), `E` (`LONG`), or Touch `SHORT`/`LONG` |
 | Steer Rudder (Up / Down) | `W` / `S`, `↑` / `↓`, or Touch `▲` / `▼` |
 | Pause / Resume | `P` or `Esc` |
 | Restart Route | `R` |

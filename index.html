@@ -40,11 +40,22 @@
         <div class="hud-card hud-meter-card">
           <div class="hud-meter-header">
             <span class="hud-label">Hawser Tension</span>
-            <strong id="hud-tension-pct" class="hud-value">0%</strong>
+            <div class="rig-status-pills">
+              <span id="hud-gear-pill" class="rig-pill gear-low">LOW GEAR</span>
+              <span id="hud-anchor-pill" class="rig-pill anchor-stowed">ANCHOR UP</span>
+              <strong id="hud-tension-pct" class="hud-value">0%</strong>
+            </div>
           </div>
           <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-tension-track">
             <div id="hud-tension-fill" class="meter-fill"></div>
             <div class="meter-danger-zone"></div>
+          </div>
+          <div id="hud-chain-row" class="chain-meter-row hidden">
+            <span class="hud-label">Chain Strain</span>
+            <div class="chain-track">
+              <div id="hud-chain-fill" class="chain-fill"></div>
+            </div>
+            <span id="hud-scope-label" class="chain-scope-tag">SHORT</span>
           </div>
         </div>
       </div>
@@ -69,15 +80,23 @@
       </div>
     </header>
 
-    <!-- Bottom Controls Hint & Touch Buttons -->
+    <!-- Bottom Controls Hint & Touch / Rig Buttons -->
     <div id="controls-bar" class="controls-bar hidden">
       <div class="key-hints">
-        <span><kbd>Space</kbd> / Click — Crank Capstan</span>
-        <span><kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> — Rudder</span>
-        <span><kbd>P</kbd> — Pause</span>
-        <span><kbd>R</kbd> — Restart</span>
+        <span><kbd>Space</kbd> Haul</span>
+        <span><kbd>Shift</kbd> Ease / Brake</span>
+        <span><kbd>G</kbd> / <kbd>1</kbd><kbd>2</kbd> Gear</span>
+        <span><kbd>F</kbd> / R-Click Anchor</span>
+        <span><kbd>Q</kbd><kbd>E</kbd> Chain Scope</span>
+        <span><kbd>W</kbd><kbd>S</kbd> Rudder</span>
       </div>
       <div class="touch-controls">
+        <div class="rig-buttons">
+          <button id="btn-gear" class="touch-btn rig-action-btn" type="button" title="Switch Capstan Gear (G)">LOW</button>
+          <button id="btn-scope" class="touch-btn rig-action-btn" type="button" title="Toggle Chain Scope (Q/E)">SHORT</button>
+          <button id="btn-anchor" class="touch-btn rig-action-btn anchor-btn" type="button" title="Drop / Raise Anchor (F)">ANCHOR</button>
+          <button id="touch-brake" class="touch-btn rig-action-btn brake-btn" type="button" title="Hold to Ease Hawser (Shift)">EASE</button>
+        </div>
         <div class="touch-steer">
           <button id="touch-up" class="touch-btn" type="button" aria-label="Steer Up">▲</button>
           <button id="touch-down" class="touch-btn" type="button" aria-label="Steer Down">▼</button>
