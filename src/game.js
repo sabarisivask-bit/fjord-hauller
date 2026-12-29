@@ -432,7 +432,10 @@
     }
 
     spawnSplash(x, y, count = 10) {
-      for (let i = 0; i < count; i++) {
+      const maxParticles = 60;
+      const room = Math.max(0, maxParticles - this.state.particles.length);
+      const actualCount = Math.min(count, room);
+      for (let i = 0; i < actualCount; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = 45 + Math.random() * 120;
         const life = 0.35 + Math.random() * 0.35;

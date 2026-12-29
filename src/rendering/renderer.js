@@ -88,9 +88,15 @@
     }
 
     resize() {
-      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-      this.width = window.innerWidth;
-      this.height = window.innerHeight;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      if (nextDpr === this.dpr && nextW === this.width && nextH === this.height) {
+        return;
+      }
+      this.dpr = nextDpr;
+      this.width = nextW;
+      this.height = nextH;
       this.canvas.width = Math.floor(this.width * this.dpr);
       this.canvas.height = Math.floor(this.height * this.dpr);
       this.canvas.style.width = `${this.width}px`;
