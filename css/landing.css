@@ -1,0 +1,578 @@
+/* ==========================================================================
+   Fjord Hauler — Elegant Nordic Fjord Landing Page
+   Pure CSS + inline SVG atmosphere (no external assets required)
+   ========================================================================== */
+
+.landing-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #06131c 0%,
+    #0b2231 28%,
+    #15394c 52%,
+    #255469 66%,
+    #52767f 74%,
+    #143040 75%,
+    #0b1f2c 88%,
+    #07141d 100%
+  );
+  opacity: 1;
+  transition: opacity 420ms ease, visibility 420ms ease;
+}
+
+.landing-overlay.hidden {
+  display: flex !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Layered Scenic Container */
+.fjord-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Twinkling Nordic Stars */
+.fjord-stars {
+  position: absolute;
+  inset: 0 0 42% 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 18%, rgba(235, 246, 250, 0.85) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 17% 34%, rgba(220, 240, 248, 0.65) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 26% 12%, rgba(255, 248, 224, 0.9) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 35% 27%, rgba(225, 242, 248, 0.6) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 44% 9%, rgba(235, 246, 250, 0.78) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 56% 21%, rgba(248, 236, 205, 0.75) 50%, transparent 100%),
+    radial-gradient(1.7px 1.7px at 67% 14%, rgba(235, 246, 250, 0.82) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 74% 31%, rgba(220, 240, 248, 0.55) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 83% 11%, rgba(255, 248, 228, 0.85) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 92% 26%, rgba(225, 242, 248, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 12% 46%, rgba(225, 242, 248, 0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 62% 40%, rgba(225, 242, 248, 0.48) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 79% 43%, rgba(225, 242, 248, 0.55) 50%, transparent 100%);
+  animation: starTwinkle 6.5s ease-in-out infinite alternate;
+}
+
+/* Soft Aurora Borealis Curtains */
+.fjord-aurora {
+  position: absolute;
+  top: -12%;
+  left: -18%;
+  width: 136%;
+  height: 62%;
+  background:
+    radial-gradient(ellipse 46% 52% at 28% 48%, rgba(76, 201, 166, 0.24) 0%, rgba(76, 201, 166, 0) 72%),
+    radial-gradient(ellipse 42% 48% at 64% 40%, rgba(86, 178, 208, 0.22) 0%, rgba(86, 178, 208, 0) 72%),
+    radial-gradient(ellipse 30% 42% at 50% 34%, rgba(164, 228, 198, 0.14) 0%, rgba(164, 228, 198, 0) 75%);
+  filter: blur(24px);
+  transform-origin: center top;
+  animation: auroraDrift 14s ease-in-out infinite alternate;
+  opacity: 0.9;
+}
+
+/* Warm Nordic Dawn Glow on Horizon */
+.fjord-sun-glow {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(640px, 85vw);
+  height: 300px;
+  transform: translate(-50%, -28%);
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    rgba(244, 196, 128, 0.42) 0%,
+    rgba(222, 152, 92, 0.18) 38%,
+    rgba(222, 152, 92, 0) 74%
+  );
+  filter: blur(10px);
+  animation: horizonBreath 8s ease-in-out infinite alternate;
+}
+
+/* Layered Mountain & Fjord SVG */
+.fjord-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Gently Bobbing Barge Silhouette */
+.fjord-barge-group {
+  transform-origin: 690px 585px;
+  animation: bargeBob 4.8s ease-in-out infinite;
+}
+
+/* Shimmering Water Ripples */
+.fjord-ripples {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 66%;
+  bottom: 0;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(232, 206, 158, 0.08) 0px,
+      rgba(232, 206, 158, 0.08) 2px,
+      transparent 2px,
+      transparent 11px
+    );
+  mask-image: radial-gradient(ellipse 36% 78% at 50% 18%, rgba(0, 0, 0, 0.85), transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 36% 78% at 50% 18%, rgba(0, 0, 0, 0.85), transparent 82%);
+  animation: rippleShimmer 5.5s ease-in-out infinite alternate;
+}
+
+/* Drifting Fjord Mist Ribbons */
+.fjord-mist {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  height: 180px;
+  border-radius: 50%;
+  filter: blur(28px);
+  opacity: 0.34;
+}
+
+.fjord-mist-back {
+  top: 48%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(216, 236, 240, 0.28) 28%,
+    rgba(244, 212, 174, 0.2) 52%,
+    rgba(206, 230, 236, 0.26) 76%,
+    transparent 100%
+  );
+  animation: mistDriftA 28s linear infinite;
+}
+
+.fjord-mist-front {
+  top: 59%;
+  height: 130px;
+  opacity: 0.26;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(202, 228, 235, 0.32) 34%,
+    rgba(220, 240, 244, 0.16) 66%,
+    transparent 100%
+  );
+  animation: mistDriftB 22s linear infinite;
+}
+
+/* Subtle Vignette for Crisp Typography Contrast */
+.fjord-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 72% 62% at 50% 42%, rgba(8, 22, 32, 0.08) 0%, rgba(5, 14, 21, 0.56) 100%),
+    linear-gradient(180deg, rgba(6, 16, 24, 0.35) 0%, transparent 26%, transparent 72%, rgba(4, 12, 18, 0.72) 100%);
+}
+
+/* Foreground Hero Content */
+.landing-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px 24px 56px;
+  max-width: 780px;
+}
+
+/* Crest Eyebrow */
+.landing-crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: heroRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+.crest-line {
+  display: block;
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(230, 179, 106, 0.85));
+}
+
+.crest-line-right {
+  background: linear-gradient(90deg, rgba(230, 179, 106, 0.85), transparent);
+}
+
+.crest-text {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(238, 200, 134, 0.94);
+  text-shadow: 0 2px 12px rgba(4, 12, 18, 0.75);
+}
+
+/* Animated Display Title */
+.landing-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.96;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  filter: drop-shadow(0 12px 32px rgba(3, 10, 16, 0.72));
+}
+
+.title-word {
+  display: inline-block;
+  background-image: linear-gradient(
+    112deg,
+    #dcecf0 0%,
+    #f6fbfc 26%,
+    #f3cf92 48%,
+    #ffffff 54%,
+    #dcecf0 74%,
+    #d2e6ec 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+  animation:
+    titleReveal 920ms cubic-bezier(0.2, 0.9, 0.28, 1) forwards,
+    titleShimmer 7s ease-in-out 1.4s infinite;
+}
+
+.title-word-top {
+  font-size: clamp(46px, 8.8vw, 94px);
+  letter-spacing: 0.22em;
+  padding-left: 0.22em; /* optical centering for letter-spacing */
+  animation-delay: 240ms, 1.5s;
+}
+
+.title-word-bottom {
+  font-size: clamp(32px, 5.8vw, 60px);
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  margin-top: 6px;
+  animation-delay: 420ms, 1.8s;
+}
+
+/* Divider Rule with Diamond */
+.landing-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: scaleX(0.4);
+  animation: dividerExpand 800ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards;
+}
+
+.landing-divider span {
+  display: block;
+  width: 68px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(226, 240, 244, 0.55));
+}
+
+.landing-divider span:last-child {
+  background: linear-gradient(90deg, rgba(226, 240, 244, 0.55), transparent);
+}
+
+.landing-divider i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-brass-bright);
+  background: rgba(230, 179, 106, 0.35);
+  transform: rotate(45deg);
+}
+
+/* Subtitle */
+.landing-subtitle {
+  max-width: 520px;
+  font-size: clamp(14px, 1.8vw, 17px);
+  line-height: 1.62;
+  color: rgba(228, 241, 245, 0.88);
+  text-shadow: 0 2px 14px rgba(4, 12, 18, 0.82);
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: heroRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 700ms forwards;
+}
+
+/* Compact Progress / Campaign Pill */
+.landing-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 15px;
+  margin-bottom: 28px;
+  border-radius: 999px;
+  background: rgba(10, 25, 35, 0.56);
+  border: 1px solid rgba(220, 238, 242, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(234, 244, 247, 0.9);
+  opacity: 0;
+  transform: translateY(12px);
+  animation: heroRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 800ms forwards;
+}
+
+.landing-progress-pill .pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-brass-bright);
+  box-shadow: 0 0 8px rgba(230, 179, 106, 0.8);
+}
+
+/* CTA Buttons */
+.landing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(14px);
+  animation: heroRise 780ms cubic-bezier(0.22, 1, 0.36, 1) 900ms forwards;
+}
+
+.landing-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 30px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: transform 150ms ease, box-shadow 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.landing-btn:hover {
+  transform: translateY(-2px);
+}
+
+.landing-btn:active {
+  transform: translateY(0);
+}
+
+.landing-btn-primary {
+  background: linear-gradient(135deg, #f2c882 0%, #c98f4b 100%);
+  color: #101b21;
+  box-shadow: 0 10px 28px rgba(201, 143, 75, 0.32), inset 0 1px 0 rgba(255, 250, 234, 0.65);
+}
+
+.landing-btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 55%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-22deg);
+  transition: left 550ms ease;
+}
+
+.landing-btn-primary:hover::after {
+  left: 130%;
+}
+
+.landing-btn-primary:hover {
+  box-shadow: 0 14px 34px rgba(214, 156, 86, 0.48), inset 0 1px 0 rgba(255, 250, 234, 0.75);
+}
+
+.landing-btn-secondary {
+  background: rgba(11, 28, 39, 0.56);
+  color: var(--color-frost);
+  border: 1px solid rgba(226, 240, 244, 0.32);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.landing-btn-secondary:hover {
+  background: rgba(18, 44, 60, 0.76);
+  border-color: rgba(230, 179, 106, 0.65);
+}
+
+/* Bottom Footer Strip */
+.landing-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 20px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(208, 228, 234, 0.62);
+  opacity: 0;
+  animation: heroRise 780ms ease 1080ms forwards;
+}
+
+.landing-footer .sep {
+  opacity: 0.35;
+}
+
+/* Subtle Menu Back Link */
+.menu-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.link-back {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--color-mist);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.link-back:hover {
+  color: var(--color-brass-bright);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Keyframes */
+@keyframes starTwinkle {
+  0% { opacity: 0.55; }
+  100% { opacity: 0.98; }
+}
+
+@keyframes auroraDrift {
+  0% { transform: translateX(-3%) skewX(-4deg) scaleY(0.95); opacity: 0.72; }
+  50% { transform: translateX(3%) skewX(3deg) scaleY(1.06); opacity: 0.95; }
+  100% { transform: translateX(-1%) skewX(-2deg) scaleY(1); opacity: 0.78; }
+}
+
+@keyframes horizonBreath {
+  0% { opacity: 0.78; transform: translate(-50%, -28%) scale(0.96); }
+  100% { opacity: 1; transform: translate(-50%, -28%) scale(1.05); }
+}
+
+@keyframes mistDriftA {
+  0% { transform: translateX(-8%); }
+  50% { transform: translateX(8%); }
+  100% { transform: translateX(-8%); }
+}
+
+@keyframes mistDriftB {
+  0% { transform: translateX(6%); }
+  50% { transform: translateX(-7%); }
+  100% { transform: translateX(6%); }
+}
+
+@keyframes rippleShimmer {
+  0% { opacity: 0.35; transform: translateY(0); }
+  100% { opacity: 0.75; transform: translateY(3px); }
+}
+
+@keyframes bargeBob {
+  0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
+  50% { transform: translateY(-4px) rotate(0.9deg); }
+}
+
+@keyframes heroRise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes titleReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+    letter-spacing: 0.34em;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes titleShimmer {
+  0% { background-position: 100% 50%; }
+  45%, 100% { background-position: -140% 50%; }
+}
+
+@keyframes dividerExpand {
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* Mobile Tuning */
+@media (max-width: 640px) {
+  .crest-line {
+    width: 24px;
+  }
+
+  .landing-actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .landing-btn {
+    width: 100%;
+  }
+
+  .landing-footer {
+    font-size: 10px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .fjord-stars,
+  .fjord-aurora,
+  .fjord-sun-glow,
+  .fjord-mist,
+  .fjord-ripples,
+  .fjord-barge-group,
+  .title-word,
+  .landing-crest,
+  .landing-divider,
+  .landing-subtitle,
+  .landing-progress-pill,
+  .landing-actions,
+  .landing-footer {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

@@ -32,7 +32,8 @@ fjord capstan/
 ├── css/
 │   ├── reset.css               # Minimal base reset
 │   ├── variables.css           # Color palette, typography, and surface tokens
-│   └── styles.css              # HUD, overlays, touch controls, and responsive layout
+│   ├── styles.css              # HUD, route selector, overlays, touch controls & layout
+│   └── landing.css             # Fjord landing page atmosphere, SVG scene & animated title
 └── src/
     ├── config/
     │   └── constants.js        # World bounds, physics tuning, stage definitions, scoring

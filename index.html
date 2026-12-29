@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/reset.css" />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/landing.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -84,11 +85,162 @@
       </div>
     </div>
 
+    <!-- Elegant Fjord Landing Page -->
+    <section id="overlay-landing" class="landing-overlay" aria-label="Fjord Hauler title screen">
+      <div class="fjord-scene" aria-hidden="true">
+        <div class="fjord-stars"></div>
+        <div class="fjord-aurora"></div>
+        <div class="fjord-sun-glow"></div>
+
+        <!-- Layered Nordic Fjord Mountains, Water Reflection & Cargo Barge -->
+        <svg class="fjord-svg" viewBox="0 0 1440 810" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3f6a74" stop-opacity="0.72" />
+              <stop offset="28%" stop-color="#193b4c" stop-opacity="0.96" />
+              <stop offset="100%" stop-color="#06121a" stop-opacity="1" />
+            </linearGradient>
+            <linearGradient id="sunReflect" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f2c47e" stop-opacity="0.46" />
+              <stop offset="55%" stop-color="#d49354" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="#1a4052" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="peakFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3c6272" />
+              <stop offset="100%" stop-color="#183444" />
+            </linearGradient>
+            <linearGradient id="cliffMidLeft" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#223e4d" />
+              <stop offset="100%" stop-color="#0e222e" />
+            </linearGradient>
+            <linearGradient id="cliffMidRight" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#244252" />
+              <stop offset="100%" stop-color="#0e222e" />
+            </linearGradient>
+            <linearGradient id="snowCap" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ecf5f7" stop-opacity="0.88" />
+              <stop offset="100%" stop-color="#8bb1be" stop-opacity="0.22" />
+            </linearGradient>
+          </defs>
+
+          <!-- Distant horizon mountain range -->
+          <path d="M0 538 L140 432 L265 486 L400 378 L535 462 L645 415 L725 470 L815 410 L930 468 L1075 368 L1215 456 L1335 404 L1440 486 L1440 560 L0 560 Z" fill="url(#peakFar)" opacity="0.72" />
+
+          <!-- Subtle snow highlights on distant peaks -->
+          <path d="M400 378 L442 406 L418 416 L396 402 L374 414 Z" fill="url(#snowCap)" />
+          <path d="M645 415 L674 434 L652 440 L638 429 L622 438 Z" fill="url(#snowCap)" />
+          <path d="M815 410 L842 430 L822 436 L807 424 L790 434 Z" fill="url(#snowCap)" />
+          <path d="M1075 368 L1116 398 L1090 408 L1068 394 L1046 408 Z" fill="url(#snowCap)" />
+
+          <!-- Midground left fjord cliff wall -->
+          <path d="M0 245 L105 270 L185 210 L292 315 L370 296 L468 428 L552 496 L628 548 L628 575 L0 575 Z" fill="url(#cliffMidLeft)" />
+          <path d="M185 210 L236 260 L205 276 L178 248 L152 268 Z" fill="url(#snowCap)" opacity="0.65" />
+
+          <!-- Midground right fjord cliff wall -->
+          <path d="M1440 228 L1340 264 L1248 196 L1140 318 L1058 298 L964 422 L878 492 L808 548 L808 575 L1440 575 Z" fill="url(#cliffMidRight)" />
+          <path d="M1248 196 L1288 240 L1254 252 L1234 228 L1206 254 Z" fill="url(#snowCap)" opacity="0.65" />
+
+          <!-- Fjord water plane -->
+          <rect x="0" y="548" width="1440" height="262" fill="url(#waterGrad)" />
+          <path d="M625 548 L815 548 L960 810 L480 810 Z" fill="url(#sunReflect)" />
+
+          <!-- Inverted faint reflection of cliffs -->
+          <path d="M0 548 L628 548 L550 612 L462 664 L350 740 L0 740 Z" fill="#091a24" opacity="0.52" />
+          <path d="M1440 548 L808 548 L880 610 L972 672 L1085 745 L1440 745 Z" fill="#091a24" opacity="0.52" />
+
+          <!-- Distant timber dock & warm lantern glow on right shore -->
+          <path d="M975 568 L1115 568 L1115 578 L975 578 Z" fill="#17242c" />
+          <rect x="990" y="568" width="6" height="22" fill="#0f1b22" />
+          <rect x="1032" y="568" width="6" height="24" fill="#0f1b22" />
+          <rect x="1074" y="568" width="6" height="22" fill="#0f1b22" />
+          <circle cx="993" cy="560" r="14" fill="#f5c676" opacity="0.22" />
+          <circle cx="993" cy="560" r="3" fill="#ffe2a3" />
+
+          <!-- Gently bobbing Nordic cargo barge + taut hawser line -->
+          <g class="fjord-barge-group">
+            <path d="M726 577 Q860 598 993 564" stroke="rgba(222, 196, 148, 0.62)" stroke-width="1.6" fill="none" />
+            <path d="M648 584 L728 584 L718 601 L656 601 Z" fill="#0e1e27" />
+            <rect x="668" y="571" width="18" height="13" rx="1" fill="#182b36" />
+            <rect x="688" y="575" width="16" height="9" rx="1" fill="#13252f" />
+            <circle cx="718" cy="579" r="2.2" fill="#f3c674" />
+            <circle cx="718" cy="579" r="8" fill="#f3c674" opacity="0.24" />
+          </g>
+
+          <!-- Foreground framing cliff & pine silhouettes -->
+          <path d="M0 432 L64 410 L116 456 L174 446 L236 520 L312 588 L432 668 L510 810 L0 810 Z" fill="#07131b" />
+          <path d="M1440 422 L1368 408 L1312 464 L1246 458 L1176 534 L1098 604 L992 678 L930 810 L1440 810 Z" fill="#07131b" />
+
+          <!-- Stylized pine trees along foreground banks -->
+          <g fill="#061017">
+            <polygon points="82,418 64,462 100,462" />
+            <polygon points="82,402 68,438 96,438" />
+            <polygon points="150,432 130,486 170,486" />
+            <polygon points="150,414 134,458 166,458" />
+            <polygon points="212,482 192,534 232,534" />
+            <polygon points="1364,404 1346,452 1382,452" />
+            <polygon points="1364,388 1350,428 1378,428" />
+            <polygon points="1282,436 1262,492 1302,492" />
+            <polygon points="1212,488 1192,542 1232,542" />
+          </g>
+        </svg>
+
+        <div class="fjord-ripples"></div>
+        <div class="fjord-mist fjord-mist-back"></div>
+        <div class="fjord-mist fjord-mist-front"></div>
+        <div class="fjord-vignette"></div>
+      </div>
+
+      <div class="landing-content">
+        <div class="landing-crest">
+          <span class="crest-line"></span>
+          <span class="crest-text">Nordic Capstan Expedition</span>
+          <span class="crest-line crest-line-right"></span>
+        </div>
+
+        <h1 class="landing-title">
+          <span class="title-word title-word-top">Fjord</span>
+          <span class="title-word title-word-bottom">Hauler</span>
+        </h1>
+
+        <div class="landing-divider" aria-hidden="true">
+          <span></span>
+          <i></i>
+          <span></span>
+        </div>
+
+        <p class="landing-subtitle">
+          Crank the dockside capstan across drifting glacial currents, brave shifting fjord gusts, and guide your cargo barge safely home through five escalating routes.
+        </p>
+
+        <div class="landing-progress-pill" id="landing-progress-pill">
+          <span class="pill-dot"></span>
+          <span id="landing-progress-text">5 Fjord Routes · Quiet Inlet to Iron Maelstrom</span>
+        </div>
+
+        <div class="landing-actions">
+          <button id="btn-landing-play" class="landing-btn landing-btn-primary" type="button">Begin Voyage</button>
+          <button id="btn-landing-routes" class="landing-btn landing-btn-secondary" type="button">Select Route</button>
+        </div>
+      </div>
+
+      <footer class="landing-footer">
+        <span>Hold <kbd>Space</kbd> to Haul</span>
+        <span class="sep">•</span>
+        <span><kbd>W</kbd>/<kbd>S</kbd> to Steer</span>
+        <span class="sep">•</span>
+        <span>5 Routes &amp; Progression</span>
+      </footer>
+    </section>
+
     <!-- Menu / Route Selection Overlay -->
-    <section id="overlay-menu" class="overlay">
+    <section id="overlay-menu" class="overlay hidden">
       <div class="panel panel-wide">
-        <p class="eyebrow">Nordic Capstan Campaign</p>
-        <h1 class="title">Fjord Hauler</h1>
+        <div class="menu-header-bar">
+          <button id="btn-menu-home" class="link-back" type="button">← Title</button>
+          <span class="eyebrow" style="margin-bottom:0;">Nordic Capstan Campaign</span>
+          <span style="width:62px;" aria-hidden="true"></span>
+        </div>
+        <h2 class="title" style="margin-bottom:8px;">Fjord Hauler</h2>
         <p class="subtitle">
           Master 5 escalating fjord routes. Clear each crossing to unlock the next, manage limited route tries, and keep your hawser below 100%.
         </p>

@@ -24,11 +24,13 @@
 
       this._wireEvents();
       this.loadStage(this.state.selectedStageIndex, { preserveScore: false, resetTries: true, recordTry: false });
-      this.state.mode = 'menu';
+      this.state.mode = 'landing';
       this.hud.sync(this.state);
     }
 
     _wireEvents() {
+      this.eventBus.on('action:open-landing', () => this.openLanding());
+      this.eventBus.on('action:open-routes', () => this.openRoutes());
       this.eventBus.on('action:start-game', () => this.startSelectedStage());
       this.eventBus.on('action:select-stage', (index) => this.selectStage(index));
       this.eventBus.on('action:launch-stage', (index) => this.launchStage(index));
@@ -161,6 +163,16 @@
       this.hud.sync(this.state);
     }
 
+    openLanding() {
+      this.state.mode = 'landing';
+      this.hud.sync(this.state);
+    }
+
+    openRoutes() {
+      this.state.mode = 'menu';
+      this.hud.sync(this.state);
+    }
+
     returnToMenu() {
       this.state.selectedStageIndex = Math.min(
         this.state.stageIndex,
@@ -199,7 +211,7 @@
     }
 
     handleConfirm() {
-      if (this.state.mode === 'menu') {
+      if (this.state.mode === 'landing' || this.state.mode === 'menu') {
         this.startSelectedStage();
       } else if (this.state.mode === 'gameover') {
         this.retryAfterFailure();
@@ -303,8 +315,8 @@
       this.state.worldTime += dt;
       this.updateEffects(dt);
 
-      // Gently animate water & hazards behind menu overlay for atmosphere
-      if (this.state.mode === 'menu') {
+      // Gently animate water & hazards behind landing/menu overlays for atmosphere
+      if (this.state.mode === 'landing' || this.state.mode === 'menu') {
         FH.Hazard.update(this.state.hazards, this.state.worldTime);
         return;
       }

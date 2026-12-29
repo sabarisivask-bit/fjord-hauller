@@ -36,6 +36,9 @@
         btnMute: document.getElementById('btn-mute'),
         btnPause: document.getElementById('btn-pause'),
 
+        overlayLanding: document.getElementById('overlay-landing'),
+        landingProgressText: document.getElementById('landing-progress-text'),
+        btnLandingPlay: document.getElementById('btn-landing-play'),
         overlayMenu: document.getElementById('overlay-menu'),
         overlayPause: document.getElementById('overlay-pause'),
         overlayStageClear: document.getElementById('overlay-stage-clear'),
@@ -85,6 +88,9 @@
         }
       };
 
+      bindClick('btn-landing-play', 'action:start-game');
+      bindClick('btn-landing-routes', 'action:open-routes');
+      bindClick('btn-menu-home', 'action:open-landing');
       bindClick('btn-start', 'action:start-game');
       bindClick('btn-resume', 'action:toggle-pause');
       bindClick('btn-restart-pause', 'action:restart-stage');
@@ -212,6 +218,7 @@
       this.el.hud.classList.toggle('hidden', !showActiveHud);
       this.el.controlsBar.classList.toggle('hidden', state.mode !== 'playing');
 
+      this.el.overlayLanding.classList.toggle('hidden', state.mode !== 'landing');
       this.el.overlayMenu.classList.toggle('hidden', state.mode !== 'menu');
       this.el.overlayPause.classList.toggle('hidden', state.mode !== 'paused');
       this.el.overlayStageClear.classList.toggle('hidden', state.mode !== 'stage-clear');
@@ -221,6 +228,17 @@
       );
 
       this.el.btnMute.textContent = state.muted ? '🔇' : '🔊';
+
+      if (state.mode === 'landing') {
+        const summary = FH.ProgressionSystem.getSummary(state.progression);
+        if (summary.completedCount > 0) {
+          this.el.landingProgressText.textContent = `${summary.completedCount}/${summary.totalStages} Routes Cleared · ${summary.totalStars}/${summary.maxStars} ★ · Best ${state.bestScore.toLocaleString()}`;
+          this.el.btnLandingPlay.textContent = 'Continue Voyage';
+        } else {
+          this.el.landingProgressText.textContent = `5 Fjord Routes · ${STAGES[0].name} to ${STAGES[STAGES.length - 1].name}`;
+          this.el.btnLandingPlay.textContent = 'Begin Voyage';
+        }
+      }
 
       if (state.mode === 'menu') {
         this._renderMenu(state);

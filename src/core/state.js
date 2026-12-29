@@ -33,7 +33,7 @@
     const firstStage = STAGES[0];
 
     return {
-      mode: 'menu', // 'menu' | 'playing' | 'paused' | 'stage-clear' | 'victory' | 'gameover'
+      mode: 'landing', // 'landing' | 'menu' | 'playing' | 'paused' | 'stage-clear' | 'victory' | 'gameover'
       progression,
       selectedStageIndex: Math.min(progression.unlockedStageIndex, STAGES.length - 1),
       stageIndex: 0,
