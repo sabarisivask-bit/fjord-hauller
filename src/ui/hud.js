@@ -240,8 +240,18 @@
       bindClick('btn-pause', 'action:toggle-pause');
 
       if (this.el.btnAudioMenu && this.el.audioPopover) {
-        this.el.btnAudioMenu.addEventListener('click', () => {
+        this.el.btnAudioMenu.addEventListener('click', (e) => {
+          e.stopPropagation();
           this.el.audioPopover.classList.toggle('hidden');
+        });
+        document.addEventListener('click', (e) => {
+          if (
+            !this.el.audioPopover.classList.contains('hidden') &&
+            !this.el.audioPopover.contains(e.target) &&
+            e.target !== this.el.btnAudioMenu
+          ) {
+            this.el.audioPopover.classList.add('hidden');
+          }
         });
       }
       if (this.el.btnAudioClose && this.el.audioPopover) {

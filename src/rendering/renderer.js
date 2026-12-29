@@ -177,17 +177,24 @@
       // 6. Floating glacier mist, aurora & gust-reactive snow flurries
       drawAtmosphere(ctx, state, env);
 
-      // 7. Floating status texts
+      // 7. Floating status texts with smooth pop-in scale & ease-out fade
       ctx.font = '700 18px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'center';
       for (let i = 0; i < state.floatingTexts.length; i++) {
         const ft = state.floatingTexts[i];
-        const alpha = Math.max(0, ft.life / ft.maxLife);
+        const progress = 1 - Math.max(0, ft.life / ft.maxLife);
+        const alpha = progress < 0.15 ? progress / 0.15 : Math.max(0, 1 - (progress - 0.15) / 0.85);
+        const popScale = progress < 0.18 ? 0.78 + (progress / 0.18) * 0.28 : 1.06 - progress * 0.06;
+
+        ctx.save();
+        ctx.translate(ft.x, ft.y);
+        ctx.scale(popScale, popScale);
         ctx.globalAlpha = alpha;
         ctx.fillStyle = '#08141c';
-        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillText(ft.text, 1.2, 1.2);
         ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.fillText(ft.text, 0, 0);
+        ctx.restore();
       }
       ctx.globalAlpha = 1;
 

@@ -521,6 +521,10 @@
       FH.PhysicsSystem.step(this.state, inputSnapshot, dt, this.eventBus);
       if (this.state.mode === 'playing') {
         FH.ComboSystem.update(this.state, dt, this.eventBus);
+        // Subtle fairlead friction sparks when hauling under high tension
+        if (this.state.isHauling && this.state.tension > 76 && Math.random() < 0.28) {
+          this.spawnSplash(this.state.capstan.x - 34, this.state.capstan.y + (Math.random() - 0.5) * 20, 1);
+        }
       }
 
       this.hud.sync(this.state);
