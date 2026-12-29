@@ -81,6 +81,7 @@
         stageName: document.getElementById('hud-stage-name'),
         tier: document.getElementById('hud-tier'),
         distance: document.getElementById('hud-distance'),
+        chainOut: document.getElementById('hud-chain-out'),
         tries: document.getElementById('hud-tries'),
         tensionPct: document.getElementById('hud-tension-pct'),
         tensionFill: document.getElementById('hud-tension-fill'),
@@ -91,6 +92,10 @@
         chainFill: document.getElementById('hud-chain-fill'),
         scopeLabel: document.getElementById('hud-scope-label'),
         hullPips: document.querySelectorAll('#hud-hull .hull-pip'),
+        comboCard: document.getElementById('hud-combo-card'),
+        comboVal: document.getElementById('hud-combo-val'),
+        comboMult: document.getElementById('hud-combo-mult'),
+        comboFill: document.getElementById('hud-combo-fill'),
         score: document.getElementById('hud-score'),
         btnMute: document.getElementById('btn-mute'),
         btnPause: document.getElementById('btn-pause'),
@@ -137,6 +142,7 @@
         clearStars: document.getElementById('clear-stars'),
         clearUnlock: document.getElementById('clear-unlock'),
         clearTime: document.getElementById('clear-time'),
+        clearCombo: document.getElementById('clear-combo'),
         clearRouteScore: document.getElementById('clear-route-score'),
         clearScore: document.getElementById('clear-score'),
 
@@ -458,8 +464,26 @@
       this.el.tier.textContent = tier.label;
       this.el.tier.className = `tier-badge tier-${tier.key}`;
       this.el.distance.textContent = `${state.distanceMeters} m`;
+      const chainState = state.chainStretch > 0.5 ? 'Taut' : 'Slack';
+      this.el.chainOut.textContent = `Chain ${Math.round(state.chainLength)} m · ${chainState}`;
       this.el.tries.textContent = `${state.triesRemaining} / ${state.maxTriesForStage}`;
       this.el.score.textContent = state.score.toLocaleString();
+
+      // Combo & multiplier telemetry
+      const comboCount = state.combo || 0;
+      this.el.comboVal.textContent = `${comboCount}×`;
+      this.el.comboMult.textContent = `${(state.comboMultiplier || 1).toFixed(comboCount >= 2 && comboCount < 4 ? 2 : 1)}×`;
+      this.el.comboCard.classList.toggle('active', comboCount > 0);
+      this.el.comboCard.classList.toggle('flash', state.comboFlashTimer > 0.15);
+
+      const isBuilding = state.comboProgress > 0.04;
+      const barPct = isBuilding
+        ? Math.round(state.comboProgress * 100)
+        : comboCount > 0
+          ? Math.round((state.comboTimer / FH.Config.COMBO.decayWindow) * 100)
+          : 0;
+      this.el.comboFill.style.width = `${Math.max(0, Math.min(100, barPct))}%`;
+      this.el.comboFill.classList.toggle('decaying', !isBuilding && comboCount > 0);
 
       const pct = Math.round(state.tension);
       this.el.tensionPct.textContent = `${pct}%`;
@@ -520,6 +544,7 @@
         this.el.clearTitle.textContent = `${summary.stageName} Cleared`;
         this.el.clearStars.innerHTML = renderStarsMarkup(summary.stars);
         this.el.clearTime.textContent = `${summary.time.toFixed(1)}s`;
+        this.el.clearCombo.textContent = `${summary.bestCombo || 0}×`;
         this.el.clearRouteScore.textContent = `+${summary.routeScore}`;
         this.el.clearScore.textContent = summary.totalScore.toLocaleString();
 

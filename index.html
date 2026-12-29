@@ -29,6 +29,7 @@
         <div class="hud-card">
           <span class="hud-label">Distance</span>
           <strong id="hud-distance" class="hud-value">868 m</strong>
+          <span id="hud-chain-out" class="hud-sub">Chain 944 m · Slack</span>
         </div>
         <div class="hud-card">
           <span class="hud-label">Tries</span>
@@ -67,6 +68,16 @@
             <span class="hull-pip active"></span>
             <span class="hull-pip active"></span>
             <span class="hull-pip active"></span>
+          </div>
+        </div>
+        <div class="hud-card hud-combo-card" id="hud-combo-card">
+          <div class="hud-combo-top">
+            <span class="hud-label">Combo</span>
+            <strong id="hud-combo-mult" class="combo-mult">1.0×</strong>
+          </div>
+          <strong id="hud-combo-val" class="hud-value">0×</strong>
+          <div class="combo-bar-track" title="Clean haul progress / decay timer">
+            <div id="hud-combo-fill" class="combo-bar-fill"></div>
           </div>
         </div>
         <div class="hud-card">
@@ -421,10 +432,14 @@
             <strong id="clear-time">0.0s</strong>
           </div>
           <div class="stat-box">
+            <span class="hud-label">Best Combo</span>
+            <strong id="clear-combo">0×</strong>
+          </div>
+          <div class="stat-box">
             <span class="hud-label">Route Bonus</span>
             <strong id="clear-route-score">+0</strong>
           </div>
-          <div class="stat-box">
+          <div class="stat-box" style="grid-column: 1 / -1;">
             <span class="hud-label">Total Score</span>
             <strong id="clear-score">0</strong>
           </div>
@@ -482,6 +497,7 @@
 
   <!-- Systems -->
   <script src="src/systems/progression.js"></script>
+  <script src="src/systems/combo.js"></script>
   <script src="src/systems/waves.js"></script>
   <script src="src/systems/physics.js"></script>
   <script src="src/systems/scoring.js"></script>

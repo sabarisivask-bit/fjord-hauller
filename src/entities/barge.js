@@ -10,6 +10,9 @@
       vx: 0,
       vy: 0,
       angle: 0,
+      angularVel: 0,
+      rudderAngle: 0,
+      roll: 0,
       radius: PHYSICS.bargeRadius,
       length: 78,
       width: 42,
@@ -43,6 +46,9 @@
     ctx.save();
     ctx.translate(barge.x, barge.y);
     ctx.rotate(barge.angle);
+    // Subtle displacement roll foreshortening from turning & gust swell
+    const rollScaleY = 1 - Math.min(0.08, Math.abs(barge.roll || 0) * 0.45);
+    ctx.scale(1, rollScaleY);
     if (blink) {
       ctx.globalAlpha = 0.55;
     }
@@ -69,8 +75,8 @@
     ctx.ellipse(-2, 7, 42, 23, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Articulated stern rudder reacting to vertical steering velocity
-    const rudderAngle = Math.max(-0.55, Math.min(0.55, -barge.vy * 0.0045));
+    // Articulated stern rudder driven by physical rudder deflection
+    const rudderAngle = barge.rudderAngle !== undefined ? -barge.rudderAngle : Math.max(-0.55, Math.min(0.55, -barge.vy * 0.0045));
     ctx.save();
     ctx.translate(-39, 0);
     ctx.rotate(rudderAngle);

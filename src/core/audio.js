@@ -150,6 +150,18 @@
         gain: 0.045,
       });
     }
+
+    playComboUp(comboCount) {
+      const semitones = Math.min(12, Math.max(0, comboCount - 1));
+      const baseFreq = 440 * Math.pow(2, semitones / 12);
+      this._playTone({
+        freq: baseFreq,
+        endFreq: baseFreq * 1.18,
+        duration: 0.16,
+        type: 'triangle',
+        gain: 0.075,
+      });
+    }
   }
 
   FH.AudioEngine = AudioEngine;

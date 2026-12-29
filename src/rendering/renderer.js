@@ -117,7 +117,16 @@
       FH.Barge.drawAnchorChain(ctx, state.barge, state.anchor, palette, state.worldTime);
       const bow = FH.Barge.getBowAnchor(state.barge);
       const anchor = FH.Capstan.getRopeAnchor(state.capstan);
-      FH.Capstan.drawHawser(ctx, bow, anchor, state.tension, state.isHauling, state.worldTime, palette);
+      FH.Capstan.drawHawser(
+        ctx,
+        bow,
+        anchor,
+        state.tension,
+        state.isHauling,
+        state.worldTime,
+        palette,
+        state.chainSlack
+      );
 
       // 4. Cargo barge & bolted dockside capstan rig
       FH.Barge.draw(ctx, state.barge, palette, state.worldTime, state.hull);

@@ -54,9 +54,12 @@
       this.eventBus.on('game:over', ({ reason }) => this.handleGameOver(reason));
 
       this.eventBus.on('audio:crank', (ratio) => this.audio.playCrankTick(ratio));
+      this.eventBus.on('audio:combo', (level) => this.audio.playComboUp(level));
       this.eventBus.on('audio:brake', () => this.audio.playBrakeEase());
       this.eventBus.on('audio:bump', () => this.audio.playBump());
       this.eventBus.on('audio:gust', () => this.audio.playGustHorn());
+
+      this.eventBus.on('combo:gust-survived', () => this.handleGustSurvived());
 
       this.eventBus.on('fx:splash', ({ x, y, count }) => this.spawnSplash(x, y, count));
       this.eventBus.on('fx:text', ({ x, y, text, color }) => this.spawnFloatingText(x, y, text, color));
@@ -106,6 +109,17 @@
       this.state.tension = 0;
       this.state.overTensionTimer = 0;
       this.state.maxTensionReached = 0;
+      this.state.combo = 0;
+      this.state.comboMultiplier = 1.0;
+      this.state.comboTimer = 0;
+      this.state.comboProgress = 0;
+      this.state.comboPointsEarned = 0;
+      this.state.bestCombo = 0;
+      this.state.overSweetTimer = 0;
+      this.state.comboFlashTimer = 0;
+      if (!preserveScore) {
+        this.state.routeStreak = 0;
+      }
       this.state.isHauling = false;
       this.state.isBraking = false;
       this.state.capstanGear = 'low';
@@ -136,6 +150,16 @@
 
       this.state.barge = FH.Barge.create(WORLD.bargeStartX, WORLD.height / 2);
       this.state.capstan = FH.Capstan.create(WORLD.dockX + 54, WORLD.height / 2);
+
+      // Initialize paid-out chain length slightly slack so hauling visibly takes up catenary sag
+      const bow = FH.Barge.getBowAnchor(this.state.barge);
+      const anchorPt = FH.Capstan.getRopeAnchor(this.state.capstan);
+      const initialSpan = Math.hypot(anchorPt.x - bow.x, anchorPt.y - bow.y);
+      this.state.chainSpan = initialSpan;
+      this.state.chainLength = initialSpan + PHYSICS.chain.startSlack;
+      this.state.chainSlack = PHYSICS.chain.startSlack;
+      this.state.chainStretch = 0;
+
       this.state.hazards = stage.hazards.map((def, i) => FH.Hazard.createFromDef(def, i));
       this.state.distanceMeters = Math.max(
         0,
@@ -338,8 +362,23 @@
       this.hud.sync(this.state);
     }
 
+    handleGustSurvived() {
+      if (this.state.mode !== 'playing') return;
+      const isAnchored = this.state.anchor.status === 'set';
+      if (this.state.tension < PHYSICS.maxTension - 6 && (this.state.isHauling || isAnchored)) {
+        FH.ComboSystem.award(
+          this.state,
+          isAnchored ? 'HELD GUST!' : 'GUST RIDE!',
+          FH.Config.COMBO.baseGustPoints,
+          this.eventBus
+        );
+      }
+    }
+
     handleGameOver(reason) {
       if (this.state.mode !== 'playing') return;
+      this.state.routeStreak = 0;
+      FH.ComboSystem.breakCombo(this.state, '', null);
       this.state.triesRemaining = Math.max(0, this.state.triesRemaining - 1);
       this.state.endReason =
         this.state.triesRemaining > 0
@@ -434,6 +473,9 @@
       FH.WavesSystem.updateCurrent(this.state, stage, dt, this.eventBus);
       FH.Hazard.update(this.state.hazards, this.state.worldTime);
       FH.PhysicsSystem.step(this.state, inputSnapshot, dt, this.eventBus);
+      if (this.state.mode === 'playing') {
+        FH.ComboSystem.update(this.state, dt, this.eventBus);
+      }
 
       this.hud.sync(this.state);
     }

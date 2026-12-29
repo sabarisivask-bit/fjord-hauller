@@ -70,6 +70,58 @@ body {
   gap: 6px;
 }
 
+.hud-combo-card {
+  min-width: 96px;
+  gap: 3px;
+  transition: border-color 180ms ease, transform 160ms ease, box-shadow 180ms ease;
+}
+
+.hud-combo-card.active {
+  border-color: rgba(230, 179, 106, 0.55);
+  box-shadow: 0 0 18px rgba(230, 179, 106, 0.16);
+}
+
+.hud-combo-card.flash {
+  transform: scale(1.07);
+  border-color: var(--color-brass-bright);
+  box-shadow: 0 0 22px rgba(246, 208, 113, 0.34);
+}
+
+.hud-combo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.combo-mult {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-brass-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.combo-bar-track {
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.combo-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-safe), var(--color-brass-bright));
+  transition: width 70ms linear;
+}
+
+.combo-bar-fill.decaying {
+  background: linear-gradient(90deg, var(--color-warn), var(--color-brass-bright));
+}
+
 .hud-meter-header {
   display: flex;
   justify-content: space-between;

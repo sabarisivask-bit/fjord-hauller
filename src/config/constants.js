@@ -24,27 +24,43 @@
     fixedDt: 1 / 60,
     maxFrameDt: 0.05,
     haulForce: 290,
-    steerForce: 540,
-    waterDragX: 2.15,
-    waterDragY: 3.1,
-    slackDriftFactor: 0.55,
+    steerForce: 520,
+    waterDragX: 1.65,
+    waterDragY: 4.15,
+    hullMass: 1.45,
+    rudderTorque: 5.8,
+    bowAlignTorque: 0.0085,
+    angularDrag: 4.2,
+    slackDriftFactor: 0.35,
     maxTension: 100,
     tensionBuildRate: 26,
     tensionCoolRate: 34,
     tensionGustMultiplier: 0.32,
-    tensionSnapGrace: 0.25,
+    tensionSnapGrace: 0.32,
     warningTension: 72,
-    dangerTension: 82,
+    dangerTension: 84,
     brakeCoolRate: 78,
-    brakeDriftFactor: 0.78,
+    brakeDriftFactor: 0.55,
     hitInvulnDuration: 1.15,
     bargeMaxHull: 3,
     bargeRadius: 28,
     maxSpeedX: 230,
     maxSpeedY: 220,
+    chain: {
+      stiffness: 21,
+      damping: 3.1,
+      snapAccel: 560,
+      minLength: 38,
+      startSlack: 10,
+      maxExtraSlack: 85,
+      payOutSpeed: 155,
+      sagMultiplier: 1.45,
+      maxSag: 58,
+      catenaryWeightPull: 16,
+    },
     gears: {
-      low: { key: 'low', label: 'LOW', haulMult: 0.92, tensionMult: 0.78, spinSpeed: 3.8 },
-      high: { key: 'high', label: 'HIGH', haulMult: 1.34, tensionMult: 1.34, spinSpeed: 7.0 },
+      low: { key: 'low', label: 'LOW', haulMult: 0.92, reelSpeed: 92, tensionMult: 0.88, spinSpeed: 3.8 },
+      high: { key: 'high', label: 'HIGH', haulMult: 1.34, reelSpeed: 138, tensionMult: 1.12, spinSpeed: 7.2 },
     },
     anchor: {
       raiseDuration: 0.55,
@@ -213,11 +229,30 @@
     progressionStorageKey: 'fjord_hauler_progression_v1',
   };
 
+  const COMBO = {
+    haulInterval: 2.0, // seconds of clean taut hauling per +1 combo
+    decayWindow: 4.5, // seconds before idle combo expires
+    sweetMinTension: 18,
+    sweetMaxTension: 88,
+    overTensionBreakTime: 0.45,
+    baseHaulPoints: 40,
+    baseGustPoints: 65,
+    routeStreakBonusEach: 120,
+    tiers: [
+      { min: 0, mult: 1.0, label: '1.0×' },
+      { min: 2, mult: 1.25, label: '1.25×' },
+      { min: 4, mult: 1.5, label: '1.5×' },
+      { min: 6, mult: 2.0, label: '2.0×' },
+      { min: 9, mult: 2.5, label: '2.5×' },
+    ],
+  };
+
   FH.Config = {
     WORLD,
     PHYSICS,
     DIFFICULTY_TIERS,
     STAGES,
     SCORING,
+    COMBO,
   };
 })(window.FjordHauler = window.FjordHauler || {});

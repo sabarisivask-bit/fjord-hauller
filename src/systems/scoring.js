@@ -1,7 +1,7 @@
 (function (FH) {
   'use strict';
 
-  const { SCORING, PHYSICS } = FH.Config;
+  const { SCORING, PHYSICS, COMBO } = FH.Config;
 
   function calculateStars(state, stage) {
     const times = stage.starTimes || { twoStar: stage.targetTime * 1.3, threeStar: stage.targetTime };
@@ -21,7 +21,8 @@
     const timeBonus = Math.round(timeSaved * SCORING.timeBonusPerSec);
     const hullBonus = state.hull * SCORING.hullBonusEach;
     const tensionBonus = state.maxTensionReached < 92 ? SCORING.perfectTensionBonus : 0;
-    const rawTotal = SCORING.stageBase + timeBonus + hullBonus + tensionBonus;
+    const streakBonus = (state.routeStreak || 0) * (COMBO ? COMBO.routeStreakBonusEach : 0);
+    const rawTotal = SCORING.stageBase + timeBonus + hullBonus + tensionBonus + streakBonus;
     const total = Math.round(rawTotal * multiplier);
     const stars = calculateStars(state, stage);
 
@@ -30,6 +31,9 @@
       timeBonus,
       hullBonus,
       tensionBonus,
+      streakBonus,
+      bestCombo: state.bestCombo || 0,
+      comboPointsEarned: state.comboPointsEarned || 0,
       multiplier,
       stars,
       rawTotal,
@@ -40,6 +44,7 @@
   function applyStageComplete(state, stage) {
     const breakdown = calculateStageBonus(state, stage);
     state.score += breakdown.total;
+    state.routeStreak = (state.routeStreak || 0) + 1;
 
     const result = FH.ProgressionSystem.recordCompletion(
       state.progression,
@@ -62,6 +67,9 @@
       time: state.stageTime,
       hullBonus: breakdown.hullBonus,
       routeScore: breakdown.total,
+      comboPointsEarned: breakdown.comboPointsEarned,
+      bestCombo: breakdown.bestCombo,
+      streakBonus: breakdown.streakBonus,
       totalScore: state.score,
       stars: breakdown.stars,
       multiplier: breakdown.multiplier,

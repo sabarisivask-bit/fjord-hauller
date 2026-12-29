@@ -22,6 +22,8 @@
         text: 'GUST!',
         color: '#f2c166',
       });
+    } else if (!current.gustActive && wasActive) {
+      eventBus.emit('combo:gust-survived');
     }
 
     const targetGust = current.gustActive ? 1 : 0;

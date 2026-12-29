@@ -20,63 +20,108 @@
     };
   }
 
-  function drawHawser(ctx, start, end, tension, isHauling, worldTime, palette) {
+  function drawHawser(ctx, start, end, tension, isHauling, worldTime, palette, chainSlack = 0) {
     const ratio = Math.min(1, Math.max(0, tension / PHYSICS.maxTension));
+    const chainCfg = PHYSICS.chain;
     const midX = (start.x + end.x) * 0.5;
     const midY = (start.y + end.y) * 0.5;
 
-    // Slack droops slightly downward; taut rope pulls straight with micro-vibration
-    const slackSag = (1 - ratio) * 28;
+    // True catenary sag derived from real paid-out chain slack (tightens to 0 under tension)
+    const slackSag = Math.min(chainCfg.maxSag, Math.max(0, chainSlack * chainCfg.sagMultiplier));
     const vibrate =
-      ratio > 0.65 ? Math.sin(worldTime * 55) * (ratio - 0.65) * 14 : 0;
+      ratio > 0.65 ? Math.sin(worldTime * 58) * (ratio - 0.65) * 14 : 0;
     const ctrlX = midX;
     const ctrlY = midY + slackSag + vibrate;
 
-    let ropeColor = palette.rope;
+    let linkColor = '#b4c5ce';
+    let linkAlt = '#6f828c';
     if (tension >= PHYSICS.dangerTension) {
-      ropeColor = palette.danger;
+      linkColor = palette.danger;
+      linkAlt = '#a33528';
     } else if (tension >= PHYSICS.warningTension) {
-      ropeColor = palette.warn;
+      linkColor = palette.warn;
+      linkAlt = '#a87124';
+    }
+
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const dist = Math.hypot(dx, dy);
+
+    ctx.save();
+
+    // Subtle waterline foam shimmer if heavy slack chain dips into icy water
+    if (slackSag > 24) {
+      const dipAlpha = Math.min(0.32, (slackSag - 24) / 65);
+      ctx.strokeStyle = `rgba(218, 242, 248, ${dipAlpha.toFixed(3)})`;
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(midX - 36, midY + slackSag * 0.52);
+      ctx.lineTo(midX + 36, midY + slackSag * 0.52);
+      ctx.stroke();
     }
 
     // Shadow on icy water
-    ctx.save();
     ctx.strokeStyle = 'rgba(4, 14, 20, 0.36)';
-    ctx.lineWidth = 4.5;
+    ctx.lineWidth = 4.6;
     ctx.beginPath();
     ctx.moveTo(start.x, start.y + 9);
     ctx.quadraticCurveTo(ctrlX, ctrlY + 13, end.x, end.y + 9);
     ctx.stroke();
 
-    // Main stress aura under high tension
+    // High-tension thermal/stress aura
     if (ratio > 0.72) {
       ctx.strokeStyle =
-        ratio > 0.82 ? 'rgba(223, 88, 70, 0.32)' : 'rgba(233, 169, 68, 0.24)';
-      ctx.lineWidth = 9;
+        ratio > 0.84 ? 'rgba(223, 88, 70, 0.34)' : 'rgba(233, 169, 68, 0.24)';
+      ctx.lineWidth = 10;
       ctx.beginPath();
       ctx.moveTo(start.x, start.y);
       ctx.quadraticCurveTo(ctrlX, ctrlY, end.x, end.y);
       ctx.stroke();
     }
 
-    // Main braided hawser
-    ctx.strokeStyle = ropeColor;
-    ctx.lineWidth = isHauling ? 4 : 3.3;
-    ctx.lineCap = 'round';
+    // Forged chain backbone
+    ctx.strokeStyle = linkAlt;
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.moveTo(start.x, start.y);
     ctx.quadraticCurveTo(ctrlX, ctrlY, end.x, end.y);
     ctx.stroke();
 
-    // Braided twist highlights moving toward capstan while reeling
-    ctx.strokeStyle = 'rgba(255, 244, 214, 0.48)';
-    ctx.lineWidth = 1.4;
-    ctx.setLineDash([7, 7]);
-    ctx.lineDashOffset = isHauling ? -worldTime * 68 : 0;
-    ctx.beginPath();
-    ctx.moveTo(start.x, start.y);
-    ctx.quadraticCurveTo(ctrlX, ctrlY, end.x, end.y);
-    ctx.stroke();
+    // Alternating forged iron links marching along quadratic Bezier catenary
+    const linkStep = 10.5;
+    const count = Math.max(4, Math.floor(dist / linkStep));
+    const scroll = isHauling ? (worldTime * 4.5) % 1 : 0;
+
+    for (let i = 0; i <= count; i++) {
+      const t = Math.min(1, Math.max(0, (i + scroll * 0.5) / count));
+      const inv = 1 - t;
+      const px = inv * inv * start.x + 2 * inv * t * ctrlX + t * t * end.x;
+      const py = inv * inv * start.y + 2 * inv * t * ctrlY + t * t * end.y;
+      const tx = 2 * inv * (ctrlX - start.x) + 2 * t * (end.x - ctrlX);
+      const ty = 2 * inv * (ctrlY - start.y) + 2 * t * (end.y - ctrlY);
+      const ang = Math.atan2(ty, tx);
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(ang);
+      if (i % 2 === 0) {
+        ctx.strokeStyle = linkColor;
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 4.4, 2.3, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = linkAlt;
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        ctx.moveTo(-3.6, 0);
+        ctx.lineTo(3.6, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
