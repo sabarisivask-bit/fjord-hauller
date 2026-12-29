@@ -120,6 +120,12 @@
         landingProgressText: document.getElementById('landing-progress-text'),
         btnLandingPlay: document.getElementById('btn-landing-play'),
         overlayMenu: document.getElementById('overlay-menu'),
+        overlayStats: document.getElementById('overlay-stats'),
+        dashBestScore: document.getElementById('dash-best-score'),
+        dashCleared: document.getElementById('dash-cleared'),
+        dashStars: document.getElementById('dash-stars'),
+        dashAttempts: document.getElementById('dash-attempts'),
+        dashTableBody: document.getElementById('dash-table-body'),
         overlayPause: document.getElementById('overlay-pause'),
         overlayStageClear: document.getElementById('overlay-stage-clear'),
         overlayEnd: document.getElementById('overlay-end'),
@@ -204,6 +210,21 @@
       bindClick('btn-landing-play', 'action:start-game');
       bindClick('btn-landing-routes', 'action:open-routes');
       bindClick('btn-menu-home', 'action:open-landing');
+
+      const openStats = () => {
+        if (this.el.overlayStats && this._lastState) {
+          this._renderStatsDashboard(this._lastState);
+          this.el.overlayStats.classList.remove('hidden');
+        }
+      };
+      const btnLandingStats = document.getElementById('btn-landing-stats');
+      const btnMenuStats = document.getElementById('btn-menu-stats');
+      const btnStatsClose = document.getElementById('btn-stats-close');
+      if (btnLandingStats) btnLandingStats.addEventListener('click', openStats);
+      if (btnMenuStats) btnMenuStats.addEventListener('click', openStats);
+      if (btnStatsClose && this.el.overlayStats) {
+        btnStatsClose.addEventListener('click', () => this.el.overlayStats.classList.add('hidden'));
+      }
       bindClick('btn-start', 'action:start-game');
       bindClick('btn-resume', 'action:toggle-pause');
       bindClick('btn-restart-pause', 'action:restart-stage');
@@ -472,7 +493,45 @@
       this._renderInspector(state);
     }
 
+    _renderStatsDashboard(state) {
+      const progression = state.progression;
+      const summary = FH.ProgressionSystem.getSummary(progression);
+      let totalAttempts = 0;
+
+      this.el.dashTableBody.innerHTML = '';
+
+      STAGES.forEach((stage, index) => {
+        const unlocked = FH.ProgressionSystem.isStageUnlocked(progression, index);
+        const rec = FH.ProgressionSystem.getLevelRecord(progression, stage.id);
+        const tier = DIFFICULTY_TIERS[stage.difficulty] || DIFFICULTY_TIERS.calm;
+        totalAttempts += rec.attempts || 0;
+
+        const tr = document.createElement('tr');
+        if (!unlocked) tr.className = 'row-locked';
+
+        const statusText = !unlocked ? 'Locked' : rec.completed ? 'Cleared' : 'Unlocked';
+        const statusCls = !unlocked ? 'status-locked' : rec.completed ? 'status-cleared' : 'status-unlocked';
+
+        tr.innerHTML = `
+          <td><strong>${String(stage.id).padStart(2, '0')} · ${stage.name}</strong></td>
+          <td><span class="tier-badge tier-${tier.key}">${tier.label}</span></td>
+          <td><span class="status-pill ${statusCls}">${statusText}</span></td>
+          <td>${unlocked ? renderSvgStars(rec.bestStars) : '—'}</td>
+          <td>${rec.bestTime !== null ? `${rec.bestTime.toFixed(1)}s` : '—'}</td>
+          <td>${rec.bestScore > 0 ? rec.bestScore.toLocaleString() : '—'}</td>
+          <td>${rec.attempts}</td>
+        `;
+        this.el.dashTableBody.appendChild(tr);
+      });
+
+      this.el.dashBestScore.textContent = state.bestScore.toLocaleString();
+      this.el.dashCleared.textContent = `${summary.completedCount} / ${summary.totalStages}`;
+      this.el.dashStars.textContent = `${summary.totalStars} / ${summary.maxStars}`;
+      this.el.dashAttempts.textContent = String(totalAttempts);
+    }
+
     sync(state) {
+      this._lastState = state;
       const stage = STAGES[state.stageIndex] || STAGES[0];
       const tier = DIFFICULTY_TIERS[stage.difficulty] || DIFFICULTY_TIERS.calm;
       const showActiveHud = state.mode === 'playing' || state.mode === 'paused';

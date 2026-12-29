@@ -288,6 +288,7 @@
         <div class="landing-actions">
           <button id="btn-landing-play" class="landing-btn landing-btn-primary" type="button">Begin Voyage</button>
           <button id="btn-landing-routes" class="landing-btn landing-btn-secondary" type="button">Select Route</button>
+          <button id="btn-landing-stats" class="landing-btn landing-btn-secondary" type="button">Statistics</button>
         </div>
       </div>
 
@@ -312,6 +313,7 @@
             </div>
           </div>
           <div class="levels-header-right">
+            <button id="btn-menu-stats" class="levels-back-btn" type="button">📊 Statistics</button>
             <button id="btn-reset-progress" class="levels-reset-btn" type="button">Reset Progress</button>
           </div>
         </header>
@@ -439,6 +441,53 @@
             <button id="btn-start" class="btn btn-primary inspector-launch-btn" type="button">Launch Route 1</button>
             <p class="inspector-hint">Double-click a route card or press <kbd>Enter</kbd> · <kbd>←</kbd><kbd>→</kbd> browse</p>
           </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Statistics & High Scores Dashboard -->
+    <section id="overlay-stats" class="overlay hidden" aria-label="Game statistics dashboard">
+      <div class="panel panel-wide">
+        <div class="menu-header-bar">
+          <span class="eyebrow" style="margin-bottom:0;">Captain's Log</span>
+          <button id="btn-stats-close" class="levels-back-btn" type="button">✕ Close</button>
+        </div>
+        <h2 class="panel-title" style="margin-bottom:14px;">Statistics &amp; High Scores</h2>
+
+        <div class="stats-kpi-grid">
+          <div class="stat-box">
+            <span class="hud-label">All-Time Best</span>
+            <strong id="dash-best-score">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="hud-label">Routes Cleared</span>
+            <strong id="dash-cleared">0 / 5</strong>
+          </div>
+          <div class="stat-box">
+            <span class="hud-label">Total Stars</span>
+            <strong id="dash-stars">0 / 15</strong>
+          </div>
+          <div class="stat-box">
+            <span class="hud-label">Total Attempts</span>
+            <strong id="dash-attempts">0</strong>
+          </div>
+        </div>
+
+        <div class="stats-table-wrap">
+          <table class="stats-table" aria-label="Per-route high scores and progress">
+            <thead>
+              <tr>
+                <th>Route</th>
+                <th>Tier</th>
+                <th>Status</th>
+                <th>Stars</th>
+                <th>Best Time</th>
+                <th>High Score</th>
+                <th>Attempts</th>
+              </tr>
+            </thead>
+            <tbody id="dash-table-body"></tbody>
+          </table>
         </div>
       </div>
     </section>
