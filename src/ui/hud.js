@@ -1,7 +1,22 @@
 (function (FH) {
   'use strict';
 
-  const { PHYSICS, STAGES, DIFFICULTY_TIERS } = FH.Config;
+  const { WORLD, PHYSICS, STAGES, DIFFICULTY_TIERS } = FH.Config;
+
+  const STAR_PATH =
+    'M12 2.4l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.28l-5.84 3.08 1.11-6.5-4.72-4.6 6.53-.95L12 2.4z';
+  const LOCK_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+  function renderSvgStars(count, max = 3) {
+    let html = '<span class="svg-stars">';
+    for (let i = 1; i <= max; i++) {
+      const cls = i <= count ? 'star-on' : 'star-off';
+      html += `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${cls}" d="${STAR_PATH}"/></svg>`;
+    }
+    html += '</span>';
+    return html;
+  }
 
   function renderStarsMarkup(count, max = 3) {
     let html = '';
@@ -12,13 +27,52 @@
   }
 
   /**
-   * Manages DOM HUD updates, 5-level route selector, and overlay transitions.
+   * Builds a miniature SVG schematic of the route's actual fjord hazard layout.
+   */
+  function buildRoutePreviewSvg(stage) {
+    const vbW = 240;
+    const vbH = 76;
+    const scaleX = vbW / WORLD.width;
+    const scaleY = vbH / WORLD.height;
+    const dockX = Math.round(WORLD.dockX * scaleX);
+    const startX = Math.round(WORLD.bargeStartX * scaleX);
+    const midY = Math.round(vbH * 0.5);
+
+    const hazardNodes = stage.hazards
+      .map((h) => {
+        const cx = (h.x * scaleX).toFixed(1);
+        const cy = (h.y * scaleY).toFixed(1);
+        const r = Math.max(2.6, h.radius * scaleX * 1.1).toFixed(1);
+        if (h.type === 'ice') {
+          return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#bfe4f0" opacity="0.9"/>`;
+        }
+        if (h.type === 'log') {
+          return `<rect x="${(cx - 2.2).toFixed(1)}" y="${(cy - r * 1.4).toFixed(1)}" width="4.4" height="${(r * 2.8).toFixed(1)}" rx="2" fill="#9a683c"/>`;
+        }
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#364650" stroke="#768b96" stroke-width="0.9"/>`;
+      })
+      .join('');
+
+    return `
+      <svg viewBox="0 0 ${vbW} ${vbH}" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="${startX}" y1="${midY}" x2="${dockX}" y2="${midY}" stroke="rgba(226,204,158,0.34)" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <rect x="${dockX}" y="9" width="${vbW - dockX}" height="${vbH - 18}" fill="#7d4f2c" opacity="0.9"/>
+        ${hazardNodes}
+        <circle cx="${startX}" cy="${midY}" r="3.4" fill="#e6b36a"/>
+        <circle cx="${dockX + 8}" cy="${midY}" r="3.6" fill="#f5d287"/>
+      </svg>
+    `;
+  }
+
+  /**
+   * Manages DOM HUD updates, professional level selection screen, and overlays.
    */
   class HudController {
     constructor(eventBus, input) {
       this.eventBus = eventBus;
       this._resetConfirmTimer = 0;
       this._resetArmed = false;
+      this._lockFeedbackTimer = 0;
 
       this.el = {
         hud: document.getElementById('hud'),
@@ -49,10 +103,30 @@
         progStars: document.getElementById('prog-stars'),
         progBest: document.getElementById('prog-best'),
         progBarFill: document.getElementById('prog-bar-fill'),
+        progPctLabel: document.getElementById('prog-pct-label'),
+        routeStepper: document.getElementById('route-stepper'),
         levelGrid: document.getElementById('level-grid'),
-        selectedDesc: document.getElementById('selected-route-desc'),
+        lockFeedback: document.getElementById('lock-feedback'),
         btnStart: document.getElementById('btn-start'),
         btnResetProgress: document.getElementById('btn-reset-progress'),
+
+        inspRouteNum: document.getElementById('insp-route-num'),
+        inspTierBadge: document.getElementById('insp-tier-badge'),
+        inspTitle: document.getElementById('insp-title'),
+        inspDesc: document.getElementById('insp-desc'),
+        inspDiffLabel: document.getElementById('insp-diff-label'),
+        inspDiffBars: document.getElementById('insp-diff-bars'),
+        inspCurrent: document.getElementById('insp-current'),
+        inspGust: document.getElementById('insp-gust'),
+        inspTension: document.getElementById('insp-tension'),
+        inspHazards: document.getElementById('insp-hazards'),
+        inspTries: document.getElementById('insp-tries'),
+        inspMult: document.getElementById('insp-mult'),
+        inspStar2: document.getElementById('insp-star-2'),
+        inspStar3: document.getElementById('insp-star-3'),
+        inspRecTime: document.getElementById('insp-rec-time'),
+        inspRecScore: document.getElementById('insp-rec-score'),
+        inspRecAttempts: document.getElementById('insp-rec-attempts'),
 
         clearTitle: document.getElementById('clear-title'),
         clearStars: document.getElementById('clear-stars'),
@@ -129,6 +203,99 @@
       this.eventBus.emit('action:reset-progress');
     }
 
+    _showLockFeedback(message, cardEl) {
+      if (cardEl) {
+        cardEl.classList.remove('shake');
+        void cardEl.offsetWidth; // trigger reflow to replay shake
+        cardEl.classList.add('shake');
+      }
+
+      this.el.lockFeedback.textContent = message;
+      this.el.lockFeedback.classList.add('visible');
+      window.clearTimeout(this._lockFeedbackTimer);
+      this._lockFeedbackTimer = window.setTimeout(() => {
+        this.el.lockFeedback.classList.remove('visible');
+      }, 2800);
+    }
+
+    _renderStepper(state, progression, summary) {
+      const existingNodes = this.el.routeStepper.querySelectorAll('.stepper-node');
+      existingNodes.forEach((n) => n.remove());
+
+      const fillPct =
+        summary.totalStages > 1
+          ? Math.round(((summary.unlockedCount - 1) / (summary.totalStages - 1)) * 100)
+          : 0;
+      this.el.progBarFill.style.width = `${Math.max(0, Math.min(100, fillPct))}%`;
+
+      STAGES.forEach((stage, index) => {
+        const unlocked = FH.ProgressionSystem.isStageUnlocked(progression, index);
+        const rec = FH.ProgressionSystem.getLevelRecord(progression, stage.id);
+        const node = document.createElement('button');
+        node.type = 'button';
+        node.className = 'stepper-node';
+        node.title = unlocked
+          ? `Route ${stage.id}: ${stage.name}`
+          : `Locked — Clear Route ${stage.unlockAfterStageId}`;
+        node.textContent = rec.completed ? '✓' : String(stage.id);
+
+        if (unlocked) node.classList.add('unlocked');
+        if (rec.completed) node.classList.add('completed');
+        if (index === state.selectedStageIndex) node.classList.add('selected');
+
+        node.addEventListener('click', () => {
+          if (unlocked) {
+            this.eventBus.emit('action:select-stage', index);
+          } else {
+            const prereq = STAGES.find((s) => s.id === stage.unlockAfterStageId);
+            this._showLockFeedback(
+              `Clear Route ${stage.unlockAfterStageId} (${prereq ? prereq.name : ''}) to unlock ${stage.name}.`,
+              null
+            );
+          }
+        });
+
+        this.el.routeStepper.appendChild(node);
+      });
+    }
+
+    _renderInspector(state) {
+      const stage = STAGES[state.selectedStageIndex] || STAGES[0];
+      const tier = DIFFICULTY_TIERS[stage.difficulty] || DIFFICULTY_TIERS.calm;
+      const rec = FH.ProgressionSystem.getLevelRecord(state.progression, stage.id);
+
+      this.el.inspRouteNum.textContent = `ROUTE ${String(stage.id).padStart(2, '0')} OF ${String(STAGES.length).padStart(2, '0')}`;
+      this.el.inspTierBadge.textContent = tier.label;
+      this.el.inspTierBadge.className = `tier-badge tier-${tier.key}`;
+      this.el.inspTitle.textContent = stage.name;
+      this.el.inspDesc.textContent = stage.description;
+      this.el.inspDiffLabel.textContent = `Tier ${tier.rank} / 5`;
+
+      let barsHtml = '';
+      for (let i = 1; i <= 5; i++) {
+        barsHtml += `<span class="${i <= tier.rank ? `on-${tier.key}` : ''}"></span>`;
+      }
+      this.el.inspDiffBars.innerHTML = barsHtml;
+
+      this.el.inspCurrent.textContent = `${Math.abs(stage.baseCurrentX)} kt`;
+      this.el.inspGust.textContent = `${stage.gustStrength} kt`;
+      this.el.inspTension.textContent = `${stage.tensionBuildMultiplier.toFixed(2)}×`;
+      this.el.inspHazards.textContent = String(stage.hazards.length);
+      this.el.inspTries.textContent = `${stage.maxTries} tries`;
+      this.el.inspMult.textContent = `${stage.scoreMultiplier.toFixed(2)}×`;
+
+      this.el.inspStar2.textContent = `≤ ${stage.starTimes.twoStar}s`;
+      this.el.inspStar3.textContent = `≤ ${stage.starTimes.threeStar}s + Full Hull`;
+
+      this.el.inspRecTime.textContent = rec.bestTime !== null ? `${rec.bestTime.toFixed(1)}s` : '—';
+      this.el.inspRecScore.textContent = rec.bestScore.toLocaleString();
+      this.el.inspRecAttempts.textContent = String(rec.attempts);
+
+      this.el.btnStart.textContent = rec.completed
+        ? `Replay Route ${stage.id}`
+        : `Launch Route ${stage.id}`;
+    }
+
     _renderMenu(state) {
       const progression = state.progression;
       const summary = FH.ProgressionSystem.getSummary(progression);
@@ -146,7 +313,9 @@
       this.el.progUnlocked.textContent = `${summary.unlockedCount} / ${summary.totalStages}`;
       this.el.progStars.textContent = `${summary.totalStars} / ${summary.maxStars}`;
       this.el.progBest.textContent = state.bestScore.toLocaleString();
-      this.el.progBarFill.style.width = `${summary.progressPct}%`;
+      this.el.progPctLabel.textContent = `${summary.progressPct}% Complete`;
+
+      this._renderStepper(state, progression, summary);
 
       this.el.levelGrid.innerHTML = '';
 
@@ -159,55 +328,81 @@
         const card = document.createElement('button');
         card.type = 'button';
         card.setAttribute('role', 'listitem');
-        card.className = 'level-card';
+        card.className = 'route-card';
         if (selected) card.classList.add('selected');
         if (rec.completed) card.classList.add('completed');
         if (!unlocked) {
           card.classList.add('locked');
-          card.disabled = true;
+          card.setAttribute('aria-disabled', 'true');
         }
 
         const numLabel = String(stage.id).padStart(2, '0');
-        const starsHtml = unlocked
-          ? `<div class="level-stars" aria-label="${rec.bestStars} of 3 stars">${renderStarsMarkup(rec.bestStars)}</div>`
-          : `<div class="level-lock-note">🔒 Clear Route ${stage.unlockAfterStageId}</div>`;
+        const statusClass = !unlocked
+          ? 'status-locked'
+          : rec.completed
+            ? 'status-cleared'
+            : 'status-unlocked';
+        const statusLabel = !unlocked
+          ? 'Locked'
+          : rec.completed
+            ? 'Cleared'
+            : 'Unlocked';
 
-        const metaHtml = unlocked
-          ? `<span>${stage.maxTries} tries · ${stage.scoreMultiplier.toFixed(1)}× score</span>
-             <span>${rec.bestTime !== null ? `Best ${rec.bestTime.toFixed(1)}s` : `${rec.attempts} attempts`}</span>`
-          : `<span>${stage.maxTries} tries · ${stage.scoreMultiplier.toFixed(1)}× score</span>`;
+        const lockOverlayHtml = !unlocked
+          ? `<div class="route-lock-overlay">${LOCK_SVG}<span>Clear Route ${stage.unlockAfterStageId}</span></div>`
+          : '';
+
+        const bottomLeft = unlocked
+          ? renderSvgStars(rec.bestStars)
+          : `<span>${stage.maxTries} tries</span>`;
+        const bottomRight = unlocked
+          ? rec.bestTime !== null
+            ? `Best ${rec.bestTime.toFixed(1)}s`
+            : `${stage.maxTries} tries`
+          : `${stage.scoreMultiplier.toFixed(1)}× score`;
 
         card.innerHTML = `
-          <div>
-            <div class="level-card-top">
-              <span class="level-num">ROUTE ${numLabel}</span>
-              <span class="tier-badge tier-${tier.key}">${tier.label}</span>
+          <div class="route-card-header">
+            <div class="route-num-wrap">
+              <span class="route-num">${numLabel}</span>
+              <span class="status-pill ${statusClass}">${statusLabel}</span>
             </div>
-            <div class="level-name" style="margin-top:6px;">${stage.name}</div>
+            <span class="tier-badge tier-${tier.key}">${tier.label}</span>
           </div>
-          <div class="level-meta">
-            ${starsHtml}
-            ${metaHtml}
+          <div class="route-preview">
+            ${buildRoutePreviewSvg(stage)}
+            ${lockOverlayHtml}
+          </div>
+          <div class="route-card-body">
+            <div class="route-name">${stage.name}</div>
+          </div>
+          <div class="route-card-stats">
+            ${bottomLeft}
+            <span>${bottomRight}</span>
           </div>
         `;
 
         if (unlocked) {
           card.addEventListener('click', () => {
-            if (state.selectedStageIndex === index) {
-              this.eventBus.emit('action:launch-stage', index);
-            } else {
-              this.eventBus.emit('action:select-stage', index);
-            }
+            this.eventBus.emit('action:select-stage', index);
+          });
+          card.addEventListener('dblclick', () => {
+            this.eventBus.emit('action:launch-stage', index);
+          });
+        } else {
+          card.addEventListener('click', () => {
+            const prereq = STAGES.find((s) => s.id === stage.unlockAfterStageId);
+            this._showLockFeedback(
+              `Locked: Clear Route ${stage.unlockAfterStageId} (${prereq ? prereq.name : ''}) to unlock ${stage.name}.`,
+              card
+            );
           });
         }
 
         this.el.levelGrid.appendChild(card);
       });
 
-      const activeStage = STAGES[state.selectedStageIndex] || STAGES[0];
-      const activeTier = DIFFICULTY_TIERS[activeStage.difficulty] || DIFFICULTY_TIERS.calm;
-      this.el.selectedDesc.textContent = `${activeStage.name} (${activeTier.label}) — ${activeStage.description} Click again or press Launch.`;
-      this.el.btnStart.textContent = `Launch Route ${activeStage.id}`;
+      this._renderInspector(state);
     }
 
     sync(state) {

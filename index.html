@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/landing.css" />
+  <link rel="stylesheet" href="css/levels.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -232,53 +233,145 @@
       </footer>
     </section>
 
-    <!-- Menu / Route Selection Overlay -->
-    <section id="overlay-menu" class="overlay hidden">
-      <div class="panel panel-wide">
-        <div class="menu-header-bar">
-          <button id="btn-menu-home" class="link-back" type="button">← Title</button>
-          <span class="eyebrow" style="margin-bottom:0;">Nordic Capstan Campaign</span>
-          <span style="width:62px;" aria-hidden="true"></span>
-        </div>
-        <h2 class="title" style="margin-bottom:8px;">Fjord Hauler</h2>
-        <p class="subtitle">
-          Master 5 escalating fjord routes. Clear each crossing to unlock the next, manage limited route tries, and keep your hawser below 100%.
-        </p>
+    <!-- Professional Level Selection / Expedition Chart Overlay -->
+    <section id="overlay-menu" class="levels-overlay hidden" aria-label="Route selection">
+      <div class="levels-shell">
+        <header class="levels-header">
+          <div class="levels-header-left">
+            <button id="btn-menu-home" class="levels-back-btn" type="button">← Title</button>
+            <div class="levels-heading-group">
+              <span class="eyebrow" style="margin-bottom:0;">Nordic Expedition Chart</span>
+              <h2 class="levels-title">Select Fjord Route</h2>
+            </div>
+          </div>
+          <div class="levels-header-right">
+            <button id="btn-reset-progress" class="levels-reset-btn" type="button">Reset Progress</button>
+          </div>
+        </header>
 
-        <div class="progress-banner" aria-label="Campaign progression">
-          <div class="progress-stats">
-            <div>
-              <span class="hud-label">Routes Cleared</span>
+        <!-- Campaign Summary & Unlock Stepper -->
+        <div class="campaign-bar" aria-label="Campaign progression">
+          <div class="campaign-kpis">
+            <div class="kpi-item">
+              <span class="hud-label">Cleared</span>
               <strong id="prog-completed">0 / 5</strong>
             </div>
-            <div>
+            <div class="kpi-item">
               <span class="hud-label">Unlocked</span>
               <strong id="prog-unlocked">1 / 5</strong>
             </div>
-            <div>
+            <div class="kpi-item">
               <span class="hud-label">Stars</span>
               <strong id="prog-stars">0 / 15</strong>
             </div>
-            <div>
+            <div class="kpi-item">
               <span class="hud-label">Best Score</span>
               <strong id="prog-best">0</strong>
             </div>
           </div>
-          <div class="progress-track">
-            <div id="prog-bar-fill" class="progress-fill"></div>
+
+          <div class="campaign-track-wrap">
+            <div id="route-stepper" class="route-stepper" aria-label="Unlock progression">
+              <div class="route-stepper-line">
+                <div id="prog-bar-fill" class="route-stepper-fill"></div>
+              </div>
+            </div>
+            <div class="progress-caption">
+              <span>Route Progression</span>
+              <span id="prog-pct-label">0% Complete</span>
+            </div>
           </div>
         </div>
 
-        <div id="level-grid" class="level-grid" role="list" aria-label="Fjord routes"></div>
+        <!-- Main Workspace: Route Cards + Mission Briefing -->
+        <div class="levels-workspace">
+          <div class="levels-cards-section">
+            <div id="level-grid" class="levels-cards-grid" role="list" aria-label="Fjord routes"></div>
+            <p id="lock-feedback" class="lock-feedback" role="status" aria-live="polite"></p>
+          </div>
 
-        <div class="menu-footer">
-          <div class="selected-meta">
-            <span id="selected-route-desc" class="selected-desc"></span>
-          </div>
-          <div class="menu-actions">
-            <button id="btn-reset-progress" class="btn btn-ghost btn-inline" type="button">Reset Progress</button>
-            <button id="btn-start" class="btn btn-primary btn-inline" type="button">Launch Route 1</button>
-          </div>
+          <aside id="route-inspector" class="route-inspector" aria-label="Selected route briefing">
+            <div class="inspector-top">
+              <span id="insp-route-num" class="route-num">ROUTE 01</span>
+              <span id="insp-tier-badge" class="tier-badge tier-calm">Calm</span>
+            </div>
+            <div>
+              <h3 id="insp-title" class="inspector-title">Quiet Inlet</h3>
+              <p id="insp-desc" class="inspector-desc"></p>
+            </div>
+
+            <div class="difficulty-meter">
+              <div class="difficulty-meter-head">
+                <span class="hud-label">Difficulty Intensity</span>
+                <strong id="insp-diff-label">Tier 1 / 5</strong>
+              </div>
+              <div id="insp-diff-bars" class="difficulty-bars" aria-hidden="true"></div>
+            </div>
+
+            <div class="telemetry-grid">
+              <div class="telemetry-box">
+                <span class="hud-label">Current</span>
+                <strong id="insp-current">36 kt</strong>
+              </div>
+              <div class="telemetry-box">
+                <span class="hud-label">Gust Peak</span>
+                <strong id="insp-gust">30 kt</strong>
+              </div>
+              <div class="telemetry-box">
+                <span class="hud-label">Tension Scale</span>
+                <strong id="insp-tension">0.88×</strong>
+              </div>
+              <div class="telemetry-box">
+                <span class="hud-label">Obstacles</span>
+                <strong id="insp-hazards">4</strong>
+              </div>
+              <div class="telemetry-box">
+                <span class="hud-label">Tries Allowed</span>
+                <strong id="insp-tries">5</strong>
+              </div>
+              <div class="telemetry-box">
+                <span class="hud-label">Score Mult</span>
+                <strong id="insp-mult">1.0×</strong>
+              </div>
+            </div>
+
+            <div class="inspector-section">
+              <span class="hud-label">Star Objectives</span>
+              <div class="star-objective">
+                <span>1 Star — Reach the timber dock</span>
+                <strong>Clear</strong>
+              </div>
+              <div class="star-objective">
+                <span>2 Stars — Under time or ≥2 hull</span>
+                <strong id="insp-star-2">≤ 24s</strong>
+              </div>
+              <div class="star-objective">
+                <span>3 Stars — Fast &amp; intact hull</span>
+                <strong id="insp-star-3">≤ 17s</strong>
+              </div>
+            </div>
+
+            <div class="inspector-section">
+              <span class="hud-label">Route Record</span>
+              <div class="inspector-records">
+                <div class="record-mini">
+                  <span class="hud-label">Best Time</span>
+                  <strong id="insp-rec-time">—</strong>
+                </div>
+                <div class="record-mini">
+                  <span class="hud-label">Best Pts</span>
+                  <strong id="insp-rec-score">0</strong>
+                </div>
+                <div class="record-mini">
+                  <span class="hud-label">Attempts</span>
+                  <strong id="insp-rec-attempts">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-start" class="btn btn-primary inspector-launch-btn" type="button">Launch Route 1</button>
+            <p class="inspector-hint">Double-click a route card or press <kbd>Enter</kbd> · <kbd>←</kbd><kbd>→</kbd> browse</p>
+          </aside>
         </div>
       </div>
     </section>

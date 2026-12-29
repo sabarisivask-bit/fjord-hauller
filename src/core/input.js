@@ -65,14 +65,20 @@
       }
 
       if (!event.repeat) {
-        if (code === 'KeyP' || code === 'Escape') {
+        if (code === 'KeyP') {
           this.eventBus.emit('action:toggle-pause');
+        } else if (code === 'Escape') {
+          this.eventBus.emit('action:escape');
         } else if (code === 'KeyM') {
           this.eventBus.emit('action:toggle-mute');
         } else if (code === 'KeyR') {
           this.eventBus.emit('action:restart-stage');
         } else if (code === 'Enter') {
           this.eventBus.emit('action:confirm');
+        } else if (code === 'ArrowLeft' || code === 'KeyA') {
+          this.eventBus.emit('action:menu-nav', -1);
+        } else if (code === 'ArrowRight' || code === 'KeyD') {
+          this.eventBus.emit('action:menu-nav', 1);
         }
       }
 

@@ -40,6 +40,8 @@
       this.eventBus.on('action:return-menu', () => this.returnToMenu());
       this.eventBus.on('action:reset-progress', () => this.resetProgress());
       this.eventBus.on('action:toggle-pause', () => this.togglePause());
+      this.eventBus.on('action:escape', () => this.handleEscape());
+      this.eventBus.on('action:menu-nav', (dir) => this.navigateRoutes(dir));
       this.eventBus.on('action:toggle-mute', () => this.toggleMute());
       this.eventBus.on('action:confirm', () => this.handleConfirm());
 
@@ -208,6 +210,28 @@
     toggleMute() {
       this.state.muted = this.audio.toggleMute();
       this.hud.sync(this.state);
+    }
+
+    handleEscape() {
+      if (this.state.mode === 'menu') {
+        this.openLanding();
+      } else {
+        this.togglePause();
+      }
+    }
+
+    navigateRoutes(direction) {
+      if (this.state.mode !== 'menu') return;
+      const unlockedIndexes = [];
+      for (let i = 0; i < STAGES.length; i++) {
+        if (FH.ProgressionSystem.isStageUnlocked(this.state.progression, i)) {
+          unlockedIndexes.push(i);
+        }
+      }
+      if (unlockedIndexes.length <= 1) return;
+      const pos = unlockedIndexes.indexOf(this.state.selectedStageIndex);
+      const nextPos = (pos + direction + unlockedIndexes.length) % unlockedIndexes.length;
+      this.selectStage(unlockedIndexes[nextPos]);
     }
 
     handleConfirm() {
