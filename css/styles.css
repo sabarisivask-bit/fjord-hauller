@@ -583,7 +583,7 @@ kbd {
   font-size: 13px;
 }
 
-/* Overlays */
+/* Overlays with smooth fade & panel rise */
 .overlay {
   position: fixed;
   inset: 0;
@@ -591,10 +591,20 @@ kbd {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: radial-gradient(circle at center, rgba(12, 28, 38, 0.35), rgba(6, 15, 21, 0.72));
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: radial-gradient(circle at center, rgba(12, 28, 38, 0.35), rgba(6, 15, 21, 0.76));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   z-index: 20;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 260ms ease, visibility 260ms ease;
+}
+
+.overlay.hidden {
+  display: flex !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .panel {
@@ -607,6 +617,59 @@ kbd {
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-panel);
   text-align: center;
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.overlay.hidden .panel {
+  transform: translateY(16px) scale(0.96);
+  opacity: 0;
+}
+
+/* Distinct Victory, Failure & Level Clear accents */
+#overlay-stage-clear .panel {
+  border-color: rgba(78, 184, 154, 0.45);
+  box-shadow: 0 24px 58px rgba(3, 12, 18, 0.65), 0 0 36px rgba(78, 184, 154, 0.14);
+}
+
+#overlay-end.mode-victory .panel {
+  border-color: rgba(242, 200, 110, 0.62);
+  box-shadow: 0 24px 58px rgba(3, 12, 18, 0.65), 0 0 44px rgba(230, 179, 106, 0.22);
+}
+
+#overlay-end.mode-gameover .panel {
+  border-color: rgba(223, 88, 70, 0.52);
+  box-shadow: 0 24px 58px rgba(3, 12, 18, 0.65), 0 0 36px rgba(223, 88, 70, 0.16);
+}
+
+.overlay:not(.hidden) .stars-display span {
+  display: inline-block;
+  animation: starPop 420ms cubic-bezier(0.22, 1.4, 0.36, 1) backwards;
+}
+
+.overlay:not(.hidden) .stars-display span:nth-child(1) { animation-delay: 120ms; }
+.overlay:not(.hidden) .stars-display span:nth-child(2) { animation-delay: 240ms; }
+.overlay:not(.hidden) .stars-display span:nth-child(3) { animation-delay: 360ms; }
+
+@keyframes starPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .panel,
+  .overlay:not(.hidden) .stars-display span {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 .panel-wide {

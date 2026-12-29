@@ -491,6 +491,8 @@
         'hidden',
         state.mode !== 'gameover' && state.mode !== 'victory'
       );
+      this.el.overlayEnd.classList.toggle('mode-victory', state.mode === 'victory');
+      this.el.overlayEnd.classList.toggle('mode-gameover', state.mode === 'gameover');
 
       this.el.btnMute.textContent = state.muted ? '🔇' : '🔊';
       if (this.el.sliderMusic && typeof state.musicVolume === 'number') {
