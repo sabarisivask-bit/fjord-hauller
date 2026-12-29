@@ -48,15 +48,15 @@
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(x, bankY - out * 68);
-    ctx.lineTo(x + width * 0.22, bankY + out * 16);
-    ctx.lineTo(x + width * 0.46, bankY + out * 26);
-    ctx.lineTo(x + width * 0.72, bankY + out * 18);
+    ctx.lineTo(x + width * 0.22, bankY + out * 7);
+    ctx.lineTo(x + width * 0.46, bankY + out * 12);
+    ctx.lineTo(x + width * 0.72, bankY + out * 8);
     ctx.lineTo(x + width, bankY - out * 58);
     ctx.lineTo(x + width * 0.85, bankY - out * 112);
     ctx.lineTo(x + width * 0.14, bankY - out * 112);
     ctx.closePath();
 
-    const grad = ctx.createLinearGradient(x, bankY - out * 96, x, bankY + out * 26);
+    const grad = ctx.createLinearGradient(x, bankY - out * 96, x, bankY + out * 12);
     grad.addColorStop(0, palette.glacierHighlight);
     grad.addColorStop(0.45, palette.glacierBright);
     grad.addColorStop(0.78, palette.glacierMid);
@@ -71,8 +71,8 @@
     // Glacial facet planes
     ctx.fillStyle = 'rgba(58, 122, 148, 0.34)';
     ctx.beginPath();
-    ctx.moveTo(x + width * 0.46, bankY + out * 26);
-    ctx.lineTo(x + width * 0.72, bankY + out * 18);
+    ctx.moveTo(x + width * 0.46, bankY + out * 12);
+    ctx.lineTo(x + width * 0.72, bankY + out * 8);
     ctx.lineTo(x + width * 0.64, bankY - out * 64);
     ctx.lineTo(x + width * 0.4, bankY - out * 48);
     ctx.closePath();
@@ -84,19 +84,19 @@
     ctx.beginPath();
     ctx.moveTo(x + width * 0.28, bankY - out * 72);
     ctx.lineTo(x + width * 0.35, bankY - out * 24);
-    ctx.lineTo(x + width * 0.31, bankY + out * 8);
+    ctx.lineTo(x + width * 0.31, bankY + out * 4);
     ctx.moveTo(x + width * 0.62, bankY - out * 82);
     ctx.lineTo(x + width * 0.56, bankY - out * 36);
-    ctx.lineTo(x + width * 0.61, bankY + out * 6);
+    ctx.lineTo(x + width * 0.61, bankY + out * 3);
     ctx.stroke();
 
     // Frosted calving edge sheen
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
     ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(x + width * 0.22, bankY + out * 16);
-    ctx.lineTo(x + width * 0.46, bankY + out * 26);
-    ctx.lineTo(x + width * 0.72, bankY + out * 18);
+    ctx.moveTo(x + width * 0.22, bankY + out * 7);
+    ctx.lineTo(x + width * 0.46, bankY + out * 12);
+    ctx.lineTo(x + width * 0.72, bankY + out * 8);
     ctx.stroke();
 
     ctx.restore();

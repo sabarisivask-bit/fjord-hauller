@@ -3,6 +3,57 @@
 
   const { WORLD } = FH.Config;
 
+  function drawAtmosphere(ctx, state) {
+    const t = state.worldTime;
+    const gust = state.current.gustFactor || 0;
+
+    // Subtle glacier mist wisps along shoreline edges
+    ctx.save();
+    const mistDrift = Math.sin(t * 0.22) * 55;
+    const mistNorth = ctx.createRadialGradient(
+      340 + mistDrift,
+      WORLD.channelTop + 18,
+      20,
+      340 + mistDrift,
+      WORLD.channelTop + 18,
+      260
+    );
+    mistNorth.addColorStop(0, 'rgba(218, 240, 248, 0.14)');
+    mistNorth.addColorStop(1, 'rgba(218, 240, 248, 0)');
+    ctx.fillStyle = mistNorth;
+    ctx.fillRect(40, WORLD.channelTop - 40, 620, 160);
+
+    const mistSouth = ctx.createRadialGradient(
+      760 - mistDrift,
+      WORLD.channelBottom - 16,
+      20,
+      760 - mistDrift,
+      WORLD.channelBottom - 16,
+      250
+    );
+    mistSouth.addColorStop(0, 'rgba(218, 240, 248, 0.13)');
+    mistSouth.addColorStop(1, 'rgba(218, 240, 248, 0)');
+    ctx.fillStyle = mistSouth;
+    ctx.fillRect(460, WORLD.channelBottom - 120, 600, 160);
+
+    // Light Nordic snow flurries accelerating with fjord gusts
+    const flakeCount = 34;
+    const windSpeedX = 28 + gust * 115;
+    const fallSpeedY = 18 + gust * 14;
+    ctx.fillStyle = `rgba(236, 248, 252, ${(0.28 + gust * 0.22).toFixed(3)})`;
+
+    for (let i = 0; i < flakeCount; i++) {
+      const rx = ((i * 173.1 - t * windSpeedX * (0.7 + (i % 3) * 0.2)) % WORLD.width + WORLD.width) % WORLD.width;
+      const ry = ((i * 97.7 + t * fallSpeedY * (0.65 + (i % 4) * 0.15)) % WORLD.height + WORLD.height) % WORLD.height;
+      const r = 1.1 + (i % 3) * 0.7;
+      ctx.beginPath();
+      ctx.arc(rx, ry, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
   class Renderer {
     constructor(canvas) {
       this.canvas = canvas;
@@ -32,10 +83,10 @@
 
       ctx.save();
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      ctx.fillStyle = '#0c1c26';
+      ctx.fillStyle = '#091822';
       ctx.fillRect(0, 0, this.width, this.height);
 
-      // Compute uniform cover/contain hybrid fit keeping full channel visible
+      // Fit full logical fjord channel cleanly inside any viewport
       const scale = Math.min(this.width / WORLD.width, this.height / WORLD.height);
       const offsetX = (this.width - WORLD.width * scale) * 0.5;
       const offsetY = (this.height - WORLD.height * scale) * 0.5;
@@ -52,23 +103,23 @@
       ctx.rect(0, 0, WORLD.width, WORLD.height);
       ctx.clip();
 
-      // 1. Water & fjord banks
+      // 1. Icy glacial water, granite cliffs, glaciers & timber dock station
       FH.WaterRenderer.draw(ctx, state, palette);
       FH.BackgroundRenderer.drawBanks(ctx, palette);
-      FH.BackgroundRenderer.drawDock(ctx, palette);
+      FH.BackgroundRenderer.drawDock(ctx, state, palette);
 
-      // 2. Hazards
+      // 2. Obstacles (sea stacks, pack icebergs, drift logs)
       for (let i = 0; i < state.hazards.length; i++) {
         FH.Hazard.draw(ctx, state.hazards[i], palette, state.worldTime);
       }
 
-      // 3. Hawser rope connecting capstan to barge bow
+      // 3. Hawser rope connecting capstan rig to barge bow
       const bow = FH.Barge.getBowAnchor(state.barge);
       const anchor = FH.Capstan.getRopeAnchor(state.capstan);
       FH.Capstan.drawHawser(ctx, bow, anchor, state.tension, state.isHauling, state.worldTime, palette);
 
-      // 4. Barge & capstan winch
-      FH.Barge.draw(ctx, state.barge, palette, state.worldTime);
+      // 4. Cargo barge & bolted dockside capstan rig
+      FH.Barge.draw(ctx, state.barge, palette, state.worldTime, state.hull);
       FH.Capstan.draw(ctx, state.capstan, palette, state.tension);
 
       // 5. Splash particles
@@ -81,7 +132,10 @@
         ctx.fill();
       }
 
-      // 6. Floating status texts
+      // 6. Floating glacier mist & gust-reactive snow flurries
+      drawAtmosphere(ctx, state);
+
+      // 7. Floating status texts
       ctx.font = '700 18px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'center';
       for (let i = 0; i < state.floatingTexts.length; i++) {

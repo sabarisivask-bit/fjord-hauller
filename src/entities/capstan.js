@@ -15,7 +15,7 @@
 
   function getRopeAnchor(capstan) {
     return {
-      x: capstan.x - capstan.drumRadius + 2,
+      x: capstan.x - capstan.drumRadius + 1,
       y: capstan.y,
     };
   }
@@ -39,29 +39,40 @@
       ropeColor = palette.warn;
     }
 
-    // Shadow on water
+    // Shadow on icy water
     ctx.save();
-    ctx.strokeStyle = 'rgba(4, 14, 20, 0.32)';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(4, 14, 20, 0.36)';
+    ctx.lineWidth = 4.5;
     ctx.beginPath();
-    ctx.moveTo(start.x, start.y + 8);
-    ctx.quadraticCurveTo(ctrlX, ctrlY + 12, end.x, end.y + 8);
+    ctx.moveTo(start.x, start.y + 9);
+    ctx.quadraticCurveTo(ctrlX, ctrlY + 13, end.x, end.y + 9);
     ctx.stroke();
 
-    // Main hawser
+    // Main stress aura under high tension
+    if (ratio > 0.72) {
+      ctx.strokeStyle =
+        ratio > 0.82 ? 'rgba(223, 88, 70, 0.32)' : 'rgba(233, 169, 68, 0.24)';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(start.x, start.y);
+      ctx.quadraticCurveTo(ctrlX, ctrlY, end.x, end.y);
+      ctx.stroke();
+    }
+
+    // Main braided hawser
     ctx.strokeStyle = ropeColor;
-    ctx.lineWidth = isHauling ? 3.8 : 3.2;
+    ctx.lineWidth = isHauling ? 4 : 3.3;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(start.x, start.y);
     ctx.quadraticCurveTo(ctrlX, ctrlY, end.x, end.y);
     ctx.stroke();
 
-    // Braided highlight dashes
-    ctx.strokeStyle = 'rgba(255, 240, 205, 0.42)';
+    // Braided twist highlights moving toward capstan while reeling
+    ctx.strokeStyle = 'rgba(255, 244, 214, 0.48)';
     ctx.lineWidth = 1.4;
     ctx.setLineDash([7, 7]);
-    ctx.lineDashOffset = isHauling ? worldTime * 60 : 0;
+    ctx.lineDashOffset = isHauling ? -worldTime * 68 : 0;
     ctx.beginPath();
     ctx.moveTo(start.x, start.y);
     ctx.quadraticCurveTo(ctrlX, ctrlY, end.x, end.y);
@@ -74,11 +85,11 @@
     ctx.save();
     ctx.translate(capstan.x, capstan.y);
 
-    // Subtle stress halo around capstan when tension is high
+    // Subtle stress halo around capstan rig when tension is high
     if (ratio > 0.68) {
-      const pulse = 0.25 + 0.15 * Math.sin(performance.now() * 0.018);
+      const pulse = 0.24 + 0.16 * Math.sin(performance.now() * 0.018);
       ctx.beginPath();
-      ctx.arc(0, 0, 44, 0, Math.PI * 2);
+      ctx.arc(0, 0, 56, 0, Math.PI * 2);
       ctx.fillStyle =
         ratio > 0.82
           ? `rgba(223, 88, 70, ${pulse})`
@@ -86,51 +97,143 @@
       ctx.fill();
     }
 
-    // Timber base ring
-    ctx.fillStyle = 'rgba(6, 12, 18, 0.4)';
-    ctx.beginPath();
-    ctx.arc(2, 4, 34, 0, Math.PI * 2);
-    ctx.fill();
+    // Structural bolted rig platform on dock
+    ctx.fillStyle = 'rgba(5, 11, 16, 0.45)';
+    ctx.fillRect(-48, -50, 96, 104);
 
+    ctx.fillStyle = palette.ironDark;
+    ctx.strokeStyle = palette.ironLight;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.roundRect(-48, -50, 92, 100, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cross timber bracing inside platform
     ctx.fillStyle = palette.timberDark;
+    ctx.fillRect(-40, -42, 76, 84);
+    ctx.strokeStyle = 'rgba(163, 110, 64, 0.32)';
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, 0, 32, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(-36, -38);
+    ctx.lineTo(32, 38);
+    ctx.moveTo(32, -38);
+    ctx.lineTo(-36, 38);
+    ctx.stroke();
 
-    // Rotating spokes (capstan bars)
+    // Corner anchor bolts
+    [
+      [-40, -42],
+      [36, -42],
+      [-40, 42],
+      [36, 42],
+    ].forEach(([bx, by]) => {
+      ctx.fillStyle = palette.ironLight;
+      ctx.beginPath();
+      ctx.arc(bx, by, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Twin iron fairlead guide rollers flanking hawser exit
+    [-16, 16].forEach((ry) => {
+      ctx.fillStyle = palette.ironMid;
+      ctx.strokeStyle = palette.ironDark;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(-36, ry, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = palette.brass;
+      ctx.beginPath();
+      ctx.arc(-36, ry, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Rotating iron ratchet gear ring
+    ctx.save();
+    ctx.rotate(capstan.angle);
+    ctx.fillStyle = palette.ironMid;
+    const teeth = 12;
+    for (let i = 0; i < teeth; i++) {
+      ctx.rotate((Math.PI * 2) / teeth);
+      ctx.fillRect(-3.5, -35, 7, 9);
+    }
+    ctx.restore();
+
+    // Static ratchet pawl clicking against gear
+    ctx.save();
+    ctx.fillStyle = palette.brass;
+    ctx.strokeStyle = palette.ironDark;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(32, -16);
+    ctx.lineTo(24, -4);
+    ctx.lineTo(36, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Base housing ring
+    ctx.fillStyle = palette.ironDark;
+    ctx.beginPath();
+    ctx.arc(0, 0, 31, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = palette.ironLight;
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // 4 tapered capstan push-bars with iron end-bands
     ctx.save();
     ctx.rotate(capstan.angle);
     for (let i = 0; i < 4; i++) {
       ctx.rotate(Math.PI / 2);
       ctx.fillStyle = palette.timberLight;
-      ctx.fillRect(-4, -46, 8, 92);
       ctx.strokeStyle = '#3b2412';
       ctx.lineWidth = 1.2;
-      ctx.strokeRect(-4, -46, 8, 92);
+      ctx.beginPath();
+      ctx.roundRect(-4.5, -50, 9, 100, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Iron end caps
+      ctx.fillStyle = palette.ironMid;
+      ctx.fillRect(-4.5, -48, 9, 7);
+      ctx.fillRect(-4.5, 41, 9, 7);
     }
     ctx.restore();
 
-    // Coiled rope drum
+    // Coiled hawser drum
     ctx.fillStyle = palette.rope;
     ctx.beginPath();
     ctx.arc(0, 0, capstan.drumRadius, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = palette.ropeDark;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.2;
     ctx.stroke();
 
-    // Brass center cap
+    // Concentric rope wrap lines
+    for (let r = 19; r >= 14; r -= 3.5) {
+      ctx.strokeStyle = 'rgba(107, 81, 48, 0.55)';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Gleaming brass hub cap
     ctx.fillStyle = palette.brass;
     ctx.beginPath();
-    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.arc(0, 0, 11.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#3e2712';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = '#f5d293';
+    ctx.fillStyle = palette.brassBright;
     ctx.beginPath();
-    ctx.arc(-2.5, -2.5, 3, 0, Math.PI * 2);
+    ctx.arc(-2.5, -2.5, 3.2, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();

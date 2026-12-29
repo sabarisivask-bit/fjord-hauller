@@ -26,18 +26,20 @@
     };
   }
 
-  function draw(ctx, barge, palette, worldTime) {
-    // Draw wake trail in world coordinates
+  function draw(ctx, barge, palette, worldTime, hull = PHYSICS.bargeMaxHull) {
+    // Draw stern wake trail in world coordinates
     for (let i = 0; i < barge.wake.length; i++) {
       const p = barge.wake[i];
-      const alpha = Math.max(0, p.life / p.maxLife) * 0.34;
+      const alpha = Math.max(0, p.life / p.maxLife) * 0.36;
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(220, 240, 244, ${alpha.toFixed(3)})`;
+      ctx.fillStyle = `rgba(224, 244, 250, ${alpha.toFixed(3)})`;
       ctx.fill();
     }
 
     const blink = barge.invulnTimer > 0 && Math.floor(worldTime * 14) % 2 === 0;
+    const speed = Math.hypot(barge.vx, barge.vy);
+
     ctx.save();
     ctx.translate(barge.x, barge.y);
     ctx.rotate(barge.angle);
@@ -45,74 +47,180 @@
       ctx.globalAlpha = 0.55;
     }
 
-    // Soft water shadow
-    ctx.fillStyle = 'rgba(4, 14, 20, 0.38)';
+    // Dynamic bow V-wave foam when moving through icy water
+    if (speed > 14) {
+      const foamAlpha = Math.min(0.5, speed / 260);
+      ctx.save();
+      ctx.strokeStyle = `rgba(228, 247, 252, ${foamAlpha.toFixed(3)})`;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(41, 0);
+      ctx.quadraticCurveTo(22, -24, -18, -32);
+      ctx.moveTo(41, 0);
+      ctx.quadraticCurveTo(22, 24, -18, 32);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Soft water reflection shadow
+    ctx.fillStyle = 'rgba(4, 14, 20, 0.44)';
     ctx.beginPath();
-    ctx.ellipse(-2, 6, 40, 22, 0, 0, Math.PI * 2);
+    ctx.ellipse(-2, 7, 42, 23, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Hull shape (timber barge pointing right toward the dock)
+    // Articulated stern rudder reacting to vertical steering velocity
+    const rudderAngle = Math.max(-0.55, Math.min(0.55, -barge.vy * 0.0045));
+    ctx.save();
+    ctx.translate(-39, 0);
+    ctx.rotate(rudderAngle);
+    ctx.fillStyle = palette.timberDark;
+    ctx.strokeStyle = palette.ironDark;
+    ctx.lineWidth = 1;
+    ctx.fillRect(-10, -2.5, 11, 5);
+    ctx.strokeRect(-10, -2.5, 11, 5);
+    ctx.restore();
+
+    // Outer oak hull
     ctx.fillStyle = palette.hullDark;
-    ctx.strokeStyle = palette.hullRim;
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = palette.ironDark;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.moveTo(40, 0);
-    ctx.quadraticCurveTo(34, -20, 14, -21);
-    ctx.lineTo(-30, -19);
-    ctx.quadraticCurveTo(-39, -15, -39, 0);
-    ctx.quadraticCurveTo(-39, 15, -30, 19);
-    ctx.lineTo(14, 21);
-    ctx.quadraticCurveTo(34, 20, 40, 0);
+    ctx.moveTo(42, 0);
+    ctx.quadraticCurveTo(35, -21, 14, -22);
+    ctx.lineTo(-31, -20);
+    ctx.quadraticCurveTo(-40, -16, -40, 0);
+    ctx.quadraticCurveTo(-40, 16, -31, 20);
+    ctx.lineTo(14, 22);
+    ctx.quadraticCurveTo(35, 21, 42, 0);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Inner timber deck
+    // Timber gunwale rim highlight
+    ctx.strokeStyle = palette.hullRim;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(38, 0);
+    ctx.quadraticCurveTo(32, -18.5, 13, -19);
+    ctx.lineTo(-29, -17.5);
+    ctx.quadraticCurveTo(-36, -13, -36, 0);
+    ctx.quadraticCurveTo(-36, 13, -29, 17.5);
+    ctx.lineTo(13, 19);
+    ctx.quadraticCurveTo(32, 18.5, 38, 0);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Inner planked deck
     ctx.fillStyle = palette.deckWood;
     ctx.beginPath();
-    ctx.moveTo(31, 0);
-    ctx.quadraticCurveTo(26, -15, 11, -15);
-    ctx.lineTo(-27, -14);
-    ctx.quadraticCurveTo(-32, -10, -32, 0);
-    ctx.quadraticCurveTo(-32, 10, -27, 14);
-    ctx.lineTo(11, 15);
-    ctx.quadraticCurveTo(26, 15, 31, 0);
+    ctx.moveTo(32, 0);
+    ctx.quadraticCurveTo(27, -15, 11, -15.5);
+    ctx.lineTo(-27, -14.5);
+    ctx.quadraticCurveTo(-33, -10.5, -33, 0);
+    ctx.quadraticCurveTo(-33, 10.5, -27, 14.5);
+    ctx.lineTo(11, 15.5);
+    ctx.quadraticCurveTo(27, 15, 32, 0);
     ctx.closePath();
     ctx.fill();
 
     // Deck plank seams
-    ctx.strokeStyle = 'rgba(46, 26, 14, 0.38)';
+    ctx.strokeStyle = 'rgba(42, 24, 12, 0.42)';
     ctx.lineWidth = 1;
-    for (let px = -24; px <= 20; px += 11) {
+    for (let px = -24; px <= 22; px += 9) {
       ctx.beginPath();
-      ctx.moveTo(px, -13);
-      ctx.lineTo(px, 13);
+      ctx.moveTo(px, -13.5);
+      ctx.lineTo(px, 13.5);
       ctx.stroke();
     }
 
-    // Cargo crates tied midship
-    ctx.fillStyle = palette.crateA;
-    ctx.fillRect(-16, -11, 18, 12);
-    ctx.strokeStyle = palette.ropeDark;
-    ctx.lineWidth = 1.4;
-    ctx.strokeRect(-16, -11, 18, 12);
-
-    ctx.fillStyle = palette.crateB;
-    ctx.fillRect(-4, -2, 18, 12);
-    ctx.strokeRect(-4, -2, 18, 12);
-
-    // Bow brass bollard
-    ctx.fillStyle = palette.brass;
+    // Light frost dusting along north gunwale edge
+    ctx.strokeStyle = 'rgba(232, 246, 250, 0.35)';
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
-    ctx.arc(34, 0, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#3b2610';
-    ctx.lineWidth = 1.2;
+    ctx.moveTo(-24, -18);
+    ctx.lineTo(12, -19);
     ctx.stroke();
 
-    // Stern rudder
-    ctx.fillStyle = palette.timberDark;
-    ctx.fillRect(-44, -3, 7, 6);
+    // Tarp-covered heavy cargo bundle aft
+    ctx.fillStyle = palette.tarp;
+    ctx.strokeStyle = palette.tarpEdge;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-27, -11, 20, 22, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cross lashings on tarp
+    ctx.strokeStyle = palette.rope;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(-27, -6);
+    ctx.lineTo(-7, 6);
+    ctx.moveTo(-27, 6);
+    ctx.lineTo(-7, -6);
+    ctx.stroke();
+
+    // Wooden cargo crate midship
+    ctx.fillStyle = palette.crateA;
+    ctx.fillRect(-3, -11, 17, 12);
+    ctx.strokeStyle = palette.timberDark;
+    ctx.lineWidth = 1.3;
+    ctx.strokeRect(-3, -11, 17, 12);
+
+    // Pair of iron-hooped supply barrels starboard
+    [2, 11].forEach((bx) => {
+      ctx.fillStyle = palette.crateB;
+      ctx.beginPath();
+      ctx.arc(bx, 7.5, 4.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = palette.ironDark;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    // Subtle hull wear marks when damaged
+    if (hull < PHYSICS.bargeMaxHull) {
+      ctx.strokeStyle = 'rgba(20, 12, 8, 0.85)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(8, -19);
+      ctx.lineTo(5, -10);
+      ctx.lineTo(10, -6);
+      ctx.stroke();
+      if (hull <= 1) {
+        ctx.beginPath();
+        ctx.moveTo(-12, 19);
+        ctx.lineTo(-9, 11);
+        ctx.lineTo(-14, 7);
+        ctx.stroke();
+      }
+    }
+
+    // Warm bow lantern glow casting ahead onto icy water
+    const lanternFlicker = 0.92 + 0.08 * Math.sin(worldTime * 6.5);
+    const lanternGrad = ctx.createRadialGradient(27, 0, 2, 34, 0, 40 * lanternFlicker);
+    lanternGrad.addColorStop(0, 'rgba(255, 224, 148, 0.42)');
+    lanternGrad.addColorStop(0.55, 'rgba(246, 188, 92, 0.12)');
+    lanternGrad.addColorStop(1, 'rgba(246, 188, 92, 0)');
+    ctx.fillStyle = lanternGrad;
+    ctx.beginPath();
+    ctx.arc(32, 0, 40 * lanternFlicker, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = palette.lanternCore;
+    ctx.beginPath();
+    ctx.arc(24, 0, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Brass bow bollard (hawser tie point)
+    ctx.fillStyle = palette.brass;
+    ctx.beginPath();
+    ctx.arc(35, 0, 4.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#3b2610';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
 
     ctx.restore();
   }
