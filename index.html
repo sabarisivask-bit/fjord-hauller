@@ -100,7 +100,30 @@
         </div>
         <div class="hud-actions">
           <button id="btn-mute" class="icon-btn" type="button" title="Toggle Audio (M)" aria-label="Toggle Audio">🔊</button>
+          <button id="btn-audio-menu" class="icon-btn" type="button" title="Audio Controls" aria-label="Audio Controls">🎚️</button>
           <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause Game">⏸</button>
+        </div>
+      </div>
+
+      <!-- Interactive Audio Controls Popover -->
+      <div id="audio-popover" class="audio-popover hidden" role="dialog" aria-label="Audio controls">
+        <div class="audio-popover-head">
+          <span class="hud-label">Audio Mixer</span>
+          <button id="btn-audio-close" class="audio-close-btn" type="button" aria-label="Close Audio Controls">✕</button>
+        </div>
+        <label class="audio-slider-row">
+          <span>Music</span>
+          <input id="slider-music" type="range" min="0" max="100" value="45" />
+          <strong id="val-music">45%</strong>
+        </label>
+        <label class="audio-slider-row">
+          <span>SFX</span>
+          <input id="slider-sfx" type="range" min="0" max="100" value="75" />
+          <strong id="val-sfx">75%</strong>
+        </label>
+        <div class="audio-popover-actions">
+          <button id="btn-audio-mute-all" class="btn btn-secondary btn-sm" type="button">Mute All (M)</button>
+          <button id="btn-audio-test" class="btn btn-ghost btn-sm" type="button">Test Bell</button>
         </div>
       </div>
     </header>

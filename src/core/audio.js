@@ -1,36 +1,173 @@
 (function (FH) {
   'use strict';
 
+  const STORAGE_KEY = 'fjord_hauler_audio_v1';
+
   /**
-   * Minimal Web Audio synthesizer for tactile feedback without external assets.
+   * Procedural Web Audio synthesizer for SFX and Nordic ambient background music,
+   * with independent Music & SFX volume buses and localStorage persistence.
    */
   class AudioEngine {
     constructor() {
       this.ctx = null;
-      this.muted = false;
+      this.masterGain = null;
+      this.musicGain = null;
+      this.sfxGain = null;
+
+      const saved = this._loadPrefs();
+      this.muted = saved.muted;
+      this.musicVolume = saved.musicVolume;
+      this.sfxVolume = saved.sfxVolume;
+
       this._lastCrankTime = 0;
       this._lastBrakeTime = 0;
+      this._musicTimer = null;
+      this._musicStep = 0;
+      this._droneOscs = [];
+    }
+
+    _loadPrefs() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { muted: false, musicVolume: 0.45, sfxVolume: 0.75 };
+        const parsed = JSON.parse(raw);
+        return {
+          muted: Boolean(parsed.muted),
+          musicVolume: Number.isFinite(parsed.musicVolume) ? Math.max(0, Math.min(1, parsed.musicVolume)) : 0.45,
+          sfxVolume: Number.isFinite(parsed.sfxVolume) ? Math.max(0, Math.min(1, parsed.sfxVolume)) : 0.75,
+        };
+      } catch (_err) {
+        return { muted: false, musicVolume: 0.45, sfxVolume: 0.75 };
+      }
+    }
+
+    _savePrefs() {
+      try {
+        window.localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            muted: this.muted,
+            musicVolume: this.musicVolume,
+            sfxVolume: this.sfxVolume,
+          })
+        );
+      } catch (_err) {
+        // Ignore storage errors
+      }
     }
 
     unlock() {
-      if (this.ctx || this.muted) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
         this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.musicGain = this.ctx.createGain();
+        this.sfxGain = this.ctx.createGain();
+
+        this.musicGain.connect(this.masterGain);
+        this.sfxGain.connect(this.masterGain);
+        this.masterGain.connect(this.ctx.destination);
+        this._syncGains();
       }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      this.startMusic();
+    }
+
+    _syncGains() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 1, now, 0.03);
+      this.musicGain.gain.setTargetAtTime(this.musicVolume * 0.35, now, 0.05);
+      this.sfxGain.gain.setTargetAtTime(this.sfxVolume, now, 0.03);
     }
 
     setMuted(muted) {
       this.muted = Boolean(muted);
-    }
-
-    toggleMute() {
-      this.muted = !this.muted;
+      this._syncGains();
+      this._savePrefs();
       return this.muted;
     }
 
+    toggleMute() {
+      return this.setMuted(!this.muted);
+    }
+
+    setMusicVolume(val) {
+      this.musicVolume = Math.max(0, Math.min(1, Number(val)));
+      this._syncGains();
+      this._savePrefs();
+    }
+
+    setSfxVolume(val) {
+      this.sfxVolume = Math.max(0, Math.min(1, Number(val)));
+      this._syncGains();
+      this._savePrefs();
+    }
+
+    startMusic() {
+      if (!this.ctx || this._musicTimer) return;
+
+      // Soft Nordic fifths pad drone (D2 + A2)
+      const droneFreqs = [73.42, 110.0];
+      droneFreqs.forEach((f) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(this.musicGain);
+        osc.start();
+        this._droneOscs.push({ osc, gain });
+      });
+
+      // Gentle D-minor pentatonic Nordic plucked motif
+      const scale = [293.66, 349.23, 392.0, 440.0, 523.25, 587.33, 440.0, 392.0];
+      const bass = [146.83, 146.83, 174.61, 164.81];
+
+      this._musicTimer = window.setInterval(() => {
+        if (!this.ctx || this.muted || this.musicVolume <= 0.01 || this.ctx.state !== 'running') {
+          return;
+        }
+        const now = this.ctx.currentTime;
+        const note = scale[this._musicStep % scale.length];
+
+        const osc = this.ctx.createOscillator();
+        const env = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(note, now);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.09, now + 0.03);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+        osc.connect(env);
+        env.connect(this.musicGain);
+        osc.start(now);
+        osc.stop(now + 1.0);
+
+        if (this._musicStep % 2 === 0) {
+          const bNote = bass[Math.floor(this._musicStep / 2) % bass.length];
+          const bOsc = this.ctx.createOscillator();
+          const bEnv = this.ctx.createGain();
+          bOsc.type = 'sine';
+          bOsc.frequency.setValueAtTime(bNote, now);
+          bEnv.gain.setValueAtTime(0.0001, now);
+          bEnv.gain.linearRampToValueAtTime(0.07, now + 0.04);
+          bEnv.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+          bOsc.connect(bEnv);
+          bEnv.connect(this.musicGain);
+          bOsc.start(now);
+          bOsc.stop(now + 1.45);
+        }
+
+        this._musicStep += 1;
+      }, 680);
+    }
+
     _playTone({ freq, endFreq, duration, type = 'triangle', gain = 0.08 }) {
-      if (this.muted || !this.ctx) return;
+      if (this.muted || !this.ctx || this.sfxVolume <= 0.01) return;
       if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
@@ -50,7 +187,7 @@
       env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(env);
-      env.connect(this.ctx.destination);
+      env.connect(this.sfxGain || this.ctx.destination);
       osc.start(now);
       osc.stop(now + duration + 0.02);
     }

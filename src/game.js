@@ -11,6 +11,9 @@
       this.eventBus = new FH.EventBus();
       this.audio = new FH.AudioEngine();
       this.state = FH.State.createInitialState();
+      this.state.muted = this.audio.muted;
+      this.state.musicVolume = this.audio.musicVolume;
+      this.state.sfxVolume = this.audio.sfxVolume;
       this.input = new FH.InputManager(canvas, this.eventBus);
       this.renderer = new FH.Renderer(canvas);
       this.hud = new FH.HudController(this.eventBus, this.input);
@@ -48,6 +51,12 @@
       this.eventBus.on('action:escape', () => this.handleEscape());
       this.eventBus.on('action:menu-nav', (dir) => this.navigateRoutes(dir));
       this.eventBus.on('action:toggle-mute', () => this.toggleMute());
+      this.eventBus.on('action:set-music-volume', (v) => this.setMusicVolume(v));
+      this.eventBus.on('action:set-sfx-volume', (v) => this.setSfxVolume(v));
+      this.eventBus.on('action:test-audio', () => {
+        this.audio.unlock();
+        this.audio.playDockBell();
+      });
       this.eventBus.on('action:confirm', () => this.handleConfirm());
 
       this.eventBus.on('stage:complete', () => this.handleStageComplete());
@@ -320,7 +329,22 @@
     }
 
     toggleMute() {
+      this.audio.unlock();
       this.state.muted = this.audio.toggleMute();
+      this.hud.sync(this.state);
+    }
+
+    setMusicVolume(val) {
+      this.audio.unlock();
+      this.audio.setMusicVolume(val);
+      this.state.musicVolume = this.audio.musicVolume;
+      this.hud.sync(this.state);
+    }
+
+    setSfxVolume(val) {
+      this.audio.unlock();
+      this.audio.setSfxVolume(val);
+      this.state.sfxVolume = this.audio.sfxVolume;
       this.hud.sync(this.state);
     }
 

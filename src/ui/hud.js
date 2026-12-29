@@ -105,6 +105,15 @@
         comboFill: document.getElementById('hud-combo-fill'),
         score: document.getElementById('hud-score'),
         btnMute: document.getElementById('btn-mute'),
+        btnAudioMenu: document.getElementById('btn-audio-menu'),
+        audioPopover: document.getElementById('audio-popover'),
+        btnAudioClose: document.getElementById('btn-audio-close'),
+        sliderMusic: document.getElementById('slider-music'),
+        valMusic: document.getElementById('val-music'),
+        sliderSfx: document.getElementById('slider-sfx'),
+        valSfx: document.getElementById('val-sfx'),
+        btnAudioMuteAll: document.getElementById('btn-audio-mute-all'),
+        btnAudioTest: document.getElementById('btn-audio-test'),
         btnPause: document.getElementById('btn-pause'),
 
         overlayLanding: document.getElementById('overlay-landing'),
@@ -204,7 +213,30 @@
       bindClick('btn-retry', 'action:retry-stage');
       bindClick('btn-menu-end', 'action:return-menu');
       bindClick('btn-mute', 'action:toggle-mute');
+      bindClick('btn-audio-mute-all', 'action:toggle-mute');
+      bindClick('btn-audio-test', 'action:test-audio');
       bindClick('btn-pause', 'action:toggle-pause');
+
+      if (this.el.btnAudioMenu && this.el.audioPopover) {
+        this.el.btnAudioMenu.addEventListener('click', () => {
+          this.el.audioPopover.classList.toggle('hidden');
+        });
+      }
+      if (this.el.btnAudioClose && this.el.audioPopover) {
+        this.el.btnAudioClose.addEventListener('click', () => {
+          this.el.audioPopover.classList.add('hidden');
+        });
+      }
+      if (this.el.sliderMusic) {
+        this.el.sliderMusic.addEventListener('input', (e) => {
+          this.eventBus.emit('action:set-music-volume', Number(e.target.value) / 100);
+        });
+      }
+      if (this.el.sliderSfx) {
+        this.el.sliderSfx.addEventListener('input', (e) => {
+          this.eventBus.emit('action:set-sfx-volume', Number(e.target.value) / 100);
+        });
+      }
       bindClick('btn-gear', 'action:toggle-gear');
       bindClick('btn-scope', 'action:toggle-scope');
       bindClick('btn-anchor', 'action:toggle-anchor');
@@ -457,6 +489,19 @@
       );
 
       this.el.btnMute.textContent = state.muted ? '🔇' : '🔊';
+      if (this.el.sliderMusic && typeof state.musicVolume === 'number') {
+        const mPct = Math.round(state.musicVolume * 100);
+        this.el.sliderMusic.value = String(mPct);
+        this.el.valMusic.textContent = `${mPct}%`;
+      }
+      if (this.el.sliderSfx && typeof state.sfxVolume === 'number') {
+        const sPct = Math.round(state.sfxVolume * 100);
+        this.el.sliderSfx.value = String(sPct);
+        this.el.valSfx.textContent = `${sPct}%`;
+      }
+      if (this.el.btnAudioMuteAll) {
+        this.el.btnAudioMuteAll.textContent = state.muted ? 'Unmute All (M)' : 'Mute All (M)';
+      }
 
       if (state.mode === 'landing') {
         const summary = FH.ProgressionSystem.getSummary(state.progression);

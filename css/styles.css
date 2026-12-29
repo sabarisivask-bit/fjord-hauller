@@ -427,6 +427,78 @@ body {
   background: rgba(22, 48, 64, 0.9);
 }
 
+/* Interactive Audio Mixer Popover */
+.audio-popover {
+  position: fixed;
+  top: 62px;
+  right: 16px;
+  width: 256px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+  z-index: 30;
+}
+
+.audio-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.audio-close-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--color-mist);
+  font-size: 12px;
+}
+
+.audio-close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-frost);
+}
+
+.audio-slider-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 38px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-mist);
+}
+
+.audio-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--color-brass-bright);
+  cursor: pointer;
+}
+
+.audio-slider-row strong {
+  text-align: right;
+  font-size: 11px;
+  color: var(--color-frost);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio-popover-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.btn-sm {
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
 /* Controls Bar */
 .controls-bar {
   position: fixed;
