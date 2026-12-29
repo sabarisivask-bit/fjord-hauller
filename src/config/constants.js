@@ -109,6 +109,9 @@
       targetTime: 18,
       starTimes: { twoStar: 24, threeStar: 17 },
       unlockAfterStageId: null,
+      currentZones: [
+        { type: 'jet', x: 520, y: 310, width: 210, height: 110, vx: -42, vy: 28, driftX: 45, driftY: 35, speed: 0.45 },
+      ],
       hazards: [
         { type: 'rock', x: 420, y: 230, radius: 34 },
         { type: 'rock', x: 560, y: 475, radius: 36 },
@@ -132,6 +135,10 @@
       targetTime: 21,
       starTimes: { twoStar: 27, threeStar: 20 },
       unlockAfterStageId: 1,
+      currentZones: [
+        { type: 'jet', x: 460, y: 260, width: 220, height: 105, vx: -55, vy: 42, driftX: 60, driftY: 45, speed: 0.55 },
+        { type: 'eddy', x: 760, y: 400, radius: 68, spin: 1.2, pull: 34, driftX: 35, driftY: 50, speed: 0.6 },
+      ],
       hazards: [
         { type: 'rock', x: 370, y: 200, radius: 34 },
         { type: 'rock', x: 385, y: 505, radius: 34 },
@@ -156,6 +163,11 @@
       targetTime: 23,
       starTimes: { twoStar: 30, threeStar: 22 },
       unlockAfterStageId: 2,
+      currentZones: [
+        { type: 'jet', x: 420, y: 390, width: 230, height: 110, vx: -65, vy: -48, driftX: 70, driftY: 55, speed: 0.65 },
+        { type: 'eddy', x: 640, y: 250, radius: 74, spin: -1.4, pull: 44, driftX: 45, driftY: 60, speed: 0.7 },
+        { type: 'icefield', x: 820, y: 380, radius: 80, dragBonus: 2.2, driftX: 30, driftY: 45, speed: 0.4 },
+      ],
       hazards: [
         { type: 'ice', x: 355, y: 305, radius: 26, driftY: 92, speed: 1.15 },
         { type: 'rock', x: 475, y: 495, radius: 34 },
@@ -181,6 +193,11 @@
       targetTime: 25,
       starTimes: { twoStar: 32, threeStar: 24 },
       unlockAfterStageId: 3,
+      currentZones: [
+        { type: 'jet', x: 390, y: 250, width: 240, height: 115, vx: -78, vy: 56, driftX: 80, driftY: 65, speed: 0.75 },
+        { type: 'eddy', x: 620, y: 430, radius: 80, spin: 1.6, pull: 52, driftX: 55, driftY: 65, speed: 0.8 },
+        { type: 'icefield', x: 810, y: 290, radius: 85, dragBonus: 2.6, driftX: 40, driftY: 55, speed: 0.5 },
+      ],
       hazards: [
         { type: 'rock', x: 335, y: 350, radius: 34 },
         { type: 'ice', x: 465, y: 215, radius: 26, driftY: 70, speed: 1.3 },
@@ -207,6 +224,12 @@
       targetTime: 28,
       starTimes: { twoStar: 36, threeStar: 26 },
       unlockAfterStageId: 4,
+      currentZones: [
+        { type: 'jet', x: 360, y: 350, width: 250, height: 120, vx: -92, vy: -64, driftX: 90, driftY: 75, speed: 0.85 },
+        { type: 'eddy', x: 590, y: 240, radius: 84, spin: -1.8, pull: 60, driftX: 65, driftY: 70, speed: 0.9 },
+        { type: 'eddy', x: 780, y: 450, radius: 82, spin: 1.8, pull: 58, driftX: 60, driftY: 65, speed: 0.85 },
+        { type: 'icefield', x: 690, y: 345, radius: 90, dragBonus: 3.0, driftX: 45, driftY: 60, speed: 0.55 },
+      ],
       hazards: [
         { type: 'rock', x: 325, y: 215, radius: 32 },
         { type: 'rock', x: 335, y: 495, radius: 32 },
