@@ -208,6 +208,7 @@
       bindClick('btn-resume', 'action:toggle-pause');
       bindClick('btn-restart-pause', 'action:restart-stage');
       bindClick('btn-menu-pause', 'action:return-menu');
+      bindClick('btn-quit-pause', 'action:open-landing');
       bindClick('btn-next-stage', 'action:next-stage');
       bindClick('btn-menu-clear', 'action:return-menu');
       bindClick('btn-retry', 'action:retry-stage');
@@ -482,6 +483,9 @@
       this.el.overlayLanding.classList.toggle('hidden', state.mode !== 'landing');
       this.el.overlayMenu.classList.toggle('hidden', state.mode !== 'menu');
       this.el.overlayPause.classList.toggle('hidden', state.mode !== 'paused');
+      if (this.el.audioPopover && state.mode !== 'playing') {
+        this.el.audioPopover.classList.add('hidden');
+      }
       this.el.overlayStageClear.classList.toggle('hidden', state.mode !== 'stage-clear');
       this.el.overlayEnd.classList.toggle(
         'hidden',
