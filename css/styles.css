@@ -70,6 +70,38 @@ body {
   gap: 6px;
 }
 
+.hud-timer-card {
+  min-width: 96px;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.hud-timer-card.warn {
+  border-color: rgba(233, 169, 68, 0.6);
+}
+
+.hud-timer-card.danger {
+  border-color: rgba(223, 88, 70, 0.78);
+  background: rgba(58, 18, 18, 0.78);
+}
+
+.hud-timer-card.danger .hud-value {
+  color: #ff9f92;
+}
+
+.hud-timer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.timer-bonus {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-safe);
+  font-variant-numeric: tabular-nums;
+}
+
 .hud-combo-card {
   min-width: 96px;
   gap: 3px;

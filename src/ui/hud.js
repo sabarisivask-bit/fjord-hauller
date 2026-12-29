@@ -83,6 +83,9 @@
         distance: document.getElementById('hud-distance'),
         chainOut: document.getElementById('hud-chain-out'),
         tries: document.getElementById('hud-tries'),
+        timerCard: document.getElementById('hud-timer-card'),
+        timerVal: document.getElementById('hud-timer'),
+        timerBonus: document.getElementById('hud-timer-bonus'),
         tensionPct: document.getElementById('hud-tension-pct'),
         tensionFill: document.getElementById('hud-tension-fill'),
         tensionTrack: document.getElementById('hud-tension-track'),
@@ -467,6 +470,20 @@
       const chainState = state.chainStretch > 0.5 ? 'Taut' : 'Slack';
       this.el.chainOut.textContent = `Chain ${Math.round(state.chainLength)} m · ${chainState}`;
       this.el.tries.textContent = `${state.triesRemaining} / ${state.maxTriesForStage}`;
+      const timeLeft = Math.max(0, state.timeRemaining || 0);
+      this.el.timerVal.textContent = `${timeLeft.toFixed(1)}s`;
+      const timerCfg = FH.Config.TIMER || { warningThreshold: 10, dangerThreshold: 5 };
+      this.el.timerCard.classList.toggle(
+        'warn',
+        timeLeft <= timerCfg.warningThreshold && timeLeft > timerCfg.dangerThreshold
+      );
+      this.el.timerCard.classList.toggle('danger', timeLeft <= timerCfg.dangerThreshold);
+      if (state.timeBonusFlashTimer > 0 && state.lastTimeAdded > 0.05) {
+        this.el.timerBonus.textContent = `+${state.lastTimeAdded.toFixed(1)}s`;
+        this.el.timerBonus.classList.remove('hidden');
+      } else {
+        this.el.timerBonus.classList.add('hidden');
+      }
       this.el.score.textContent = state.score.toLocaleString();
 
       // Combo & multiplier telemetry

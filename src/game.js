@@ -100,6 +100,11 @@
 
       this.state.stageIndex = clampedIndex;
       this.state.stageTime = 0;
+      this.state.timeLimit = stage.targetTime + FH.Config.TIMER.baseExtraSeconds;
+      this.state.timeRemaining = this.state.timeLimit;
+      this.state.timeAddedTotal = 0;
+      this.state.timeBonusFlashTimer = 0;
+      this.state.lastTimeAdded = 0;
       this.state.score = prevScore;
       this.state.hull = PHYSICS.bargeMaxHull;
       this.state.maxTriesForStage = stage.maxTries;
@@ -467,6 +472,15 @@
       }
 
       this.state.stageTime += dt;
+      if (this.state.timeBonusFlashTimer > 0) {
+        this.state.timeBonusFlashTimer = Math.max(0, this.state.timeBonusFlashTimer - dt);
+      }
+      this.state.timeRemaining = Math.max(0, this.state.timeRemaining - dt);
+      if (this.state.timeRemaining <= 0) {
+        this.handleGameOver('Time Expired! Build clean haul combos to extend the clock.');
+        return;
+      }
+
       const stage = STAGES[this.state.stageIndex];
       const inputSnapshot = this.input.getSnapshot();
 

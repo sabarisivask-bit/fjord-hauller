@@ -32,12 +32,30 @@
     state.score += gained;
     state.comboPointsEarned += gained;
 
+    // Combo-based countdown time extension
+    const rawTimeBonus = COMBO.timeBonusBase + Math.floor(state.combo / 2) * COMBO.timeBonusPerTier;
+    const timeBonus = Math.min(COMBO.maxTimeBonusPerAward || 3.5, rawTimeBonus);
+    let actualAdded = 0;
+    if (typeof state.timeRemaining === 'number' && typeof state.timeLimit === 'number') {
+      const capBonus = FH.Config.TIMER ? FH.Config.TIMER.maxTimeCapBonus : 15;
+      const maxTime = state.timeLimit + capBonus;
+      const prevTime = state.timeRemaining;
+      state.timeRemaining = Math.min(maxTime, state.timeRemaining + timeBonus);
+      actualAdded = state.timeRemaining - prevTime;
+      if (actualAdded > 0) {
+        state.timeAddedTotal = (state.timeAddedTotal || 0) + actualAdded;
+        state.lastTimeAdded = actualAdded;
+        state.timeBonusFlashTimer = 0.9;
+      }
+    }
+
     if (eventBus) {
       eventBus.emit('audio:combo', state.combo);
+      const timeTag = actualAdded > 0.05 ? `, +${actualAdded.toFixed(1)}s` : '';
       eventBus.emit('fx:text', {
         x: state.barge.x,
         y: state.barge.y - 54,
-        text: `${label} ${state.combo}× (+${gained})`,
+        text: `${label} ${state.combo}× (+${gained}${timeTag})`,
         color: state.combo >= 6 ? '#f8d87a' : state.combo >= 4 ? '#84e6c7' : '#a8e4f5',
       });
     }

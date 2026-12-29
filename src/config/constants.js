@@ -229,6 +229,13 @@
     progressionStorageKey: 'fjord_hauler_progression_v1',
   };
 
+  const TIMER = {
+    baseExtraSeconds: 12,
+    warningThreshold: 10,
+    dangerThreshold: 5,
+    maxTimeCapBonus: 15,
+  };
+
   const COMBO = {
     haulInterval: 2.0, // seconds of clean taut hauling per +1 combo
     decayWindow: 4.5, // seconds before idle combo expires
@@ -238,6 +245,9 @@
     baseHaulPoints: 40,
     baseGustPoints: 65,
     routeStreakBonusEach: 120,
+    timeBonusBase: 1.5,
+    timeBonusPerTier: 0.5,
+    maxTimeBonusPerAward: 3.5,
     tiers: [
       { min: 0, mult: 1.0, label: '1.0×' },
       { min: 2, mult: 1.25, label: '1.25×' },
@@ -253,6 +263,7 @@
     DIFFICULTY_TIERS,
     STAGES,
     SCORING,
+    TIMER,
     COMBO,
   };
 })(window.FjordHauler = window.FjordHauler || {});
