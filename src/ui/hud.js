@@ -81,6 +81,10 @@
         stageName: document.getElementById('hud-stage-name'),
         tier: document.getElementById('hud-tier'),
         distance: document.getElementById('hud-distance'),
+        progressPct: document.getElementById('hud-progress-pct'),
+        progressTrack: document.getElementById('hud-progress-track'),
+        progressFill: document.getElementById('hud-progress-fill'),
+        progressMarker: document.getElementById('hud-progress-marker'),
         chainOut: document.getElementById('hud-chain-out'),
         tries: document.getElementById('hud-tries'),
         timerCard: document.getElementById('hud-timer-card'),
@@ -474,9 +478,18 @@
       this.el.stageName.textContent = stage.name;
       this.el.tier.textContent = tier.label;
       this.el.tier.className = `tier-badge tier-${tier.key}`;
-      this.el.distance.textContent = `${state.distanceMeters} m`;
-      const chainState = state.chainStretch > 0.5 ? 'Taut' : 'Slack';
-      this.el.chainOut.textContent = `Chain ${Math.round(state.chainLength)} m · ${chainState}`;
+      this.el.distance.textContent = `${state.distanceMeters} m to dock`;
+      const totalSpan = Math.max(1, FH.Config.WORLD.bargeDockThresholdX - FH.Config.WORLD.bargeStartX);
+      const rawProgress = ((state.barge.x - FH.Config.WORLD.bargeStartX) / totalSpan) * 100;
+      const progressPct = Math.max(0, Math.min(100, Math.round(rawProgress)));
+      this.el.progressPct.textContent = `${progressPct}%`;
+      this.el.progressTrack.setAttribute('aria-valuenow', String(progressPct));
+      this.el.progressFill.style.width = `${progressPct}%`;
+      this.el.progressMarker.style.left = `${progressPct}%`;
+
+      const isTaut = state.chainStretch > 0.5;
+      this.el.chainOut.textContent = `${Math.round(state.chainLength)}m ${isTaut ? 'TAUT' : 'SLACK'}`;
+      this.el.chainOut.className = `rig-pill ${isTaut ? 'chain-taut' : 'chain-slack'}`;
       this.el.tries.textContent = `${state.triesRemaining} / ${state.maxTriesForStage}`;
       const timeLeft = Math.max(0, state.timeRemaining || 0);
       this.el.timerVal.textContent = `${timeLeft.toFixed(1)}s`;

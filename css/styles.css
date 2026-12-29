@@ -70,6 +70,54 @@ body {
   gap: 6px;
 }
 
+.hud-progress-card {
+  min-width: 132px;
+  gap: 5px;
+}
+
+.progress-mini-track {
+  position: relative;
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: visible;
+}
+
+.progress-mini-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-fjord-bright), var(--color-brass-bright));
+  transition: width 80ms linear;
+}
+
+.progress-mini-marker {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-frost);
+  border: 2px solid var(--color-brass-bright);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px rgba(230, 179, 106, 0.65);
+  transition: left 80ms linear;
+}
+
+.rig-pill.chain-slack {
+  background: rgba(160, 200, 214, 0.14);
+  color: #b4d8e6;
+  border-color: rgba(160, 200, 214, 0.3);
+}
+
+.rig-pill.chain-taut {
+  background: rgba(230, 179, 106, 0.22);
+  color: var(--color-brass-bright);
+  border-color: rgba(230, 179, 106, 0.5);
+}
+
 .hud-timer-card {
   min-width: 96px;
   transition: border-color 180ms ease, background-color 180ms ease;

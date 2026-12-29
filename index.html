@@ -26,10 +26,16 @@
           <strong id="hud-stage" class="hud-value">1 / 5</strong>
           <span id="hud-stage-name" class="hud-sub">Quiet Inlet</span>
         </div>
-        <div class="hud-card">
-          <span class="hud-label">Distance</span>
-          <strong id="hud-distance" class="hud-value">868 m</strong>
-          <span id="hud-chain-out" class="hud-sub">Chain 944 m · Slack</span>
+        <div class="hud-card hud-progress-card">
+          <div class="hud-meter-header">
+            <span class="hud-label">Progress</span>
+            <strong id="hud-progress-pct" class="hud-value">0%</strong>
+          </div>
+          <div class="progress-mini-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-progress-track">
+            <div id="hud-progress-fill" class="progress-mini-fill"></div>
+            <div id="hud-progress-marker" class="progress-mini-marker"></div>
+          </div>
+          <span id="hud-distance" class="hud-sub">868 m to dock</span>
         </div>
         <div class="hud-card">
           <span class="hud-label">Tries</span>
@@ -47,8 +53,9 @@
       <div class="hud-group hud-center">
         <div class="hud-card hud-meter-card">
           <div class="hud-meter-header">
-            <span class="hud-label">Hawser Tension</span>
+            <span class="hud-label">Chain &amp; Tension</span>
             <div class="rig-status-pills">
+              <span id="hud-chain-out" class="rig-pill chain-slack">944m SLACK</span>
               <span id="hud-gear-pill" class="rig-pill gear-low">LOW GEAR</span>
               <span id="hud-anchor-pill" class="rig-pill anchor-stowed">ANCHOR UP</span>
               <strong id="hud-tension-pct" class="hud-value">0%</strong>
