@@ -4,7 +4,7 @@
   const { WORLD, PHYSICS, STAGES } = FH.Config;
 
   /**
-   * Main Game controller coordinating loop, state transitions, systems, audio, and UI.
+   * Main Game controller coordinating loop, state transitions, progression, audio, and UI.
    */
   class Game {
     constructor(canvas) {
@@ -23,16 +23,20 @@
       });
 
       this._wireEvents();
-      this.loadStage(0, { preserveScore: false });
+      this.loadStage(this.state.selectedStageIndex, { preserveScore: false, resetTries: true, recordTry: false });
       this.state.mode = 'menu';
       this.hud.sync(this.state);
     }
 
     _wireEvents() {
-      this.eventBus.on('action:start-game', () => this.startNewGame());
+      this.eventBus.on('action:start-game', () => this.startSelectedStage());
+      this.eventBus.on('action:select-stage', (index) => this.selectStage(index));
+      this.eventBus.on('action:launch-stage', (index) => this.launchStage(index));
       this.eventBus.on('action:next-stage', () => this.advanceStage());
+      this.eventBus.on('action:retry-stage', () => this.retryAfterFailure());
       this.eventBus.on('action:restart-stage', () => this.restartStage());
       this.eventBus.on('action:return-menu', () => this.returnToMenu());
+      this.eventBus.on('action:reset-progress', () => this.resetProgress());
       this.eventBus.on('action:toggle-pause', () => this.togglePause());
       this.eventBus.on('action:toggle-mute', () => this.toggleMute());
       this.eventBus.on('action:confirm', () => this.handleConfirm());
@@ -52,14 +56,31 @@
       this.loop.start();
     }
 
-    startNewGame() {
+    selectStage(index) {
+      if (!FH.ProgressionSystem.isStageUnlocked(this.state.progression, index)) {
+        return;
+      }
+      this.state.selectedStageIndex = index;
+      this.loadStage(index, { preserveScore: false, resetTries: true, recordTry: false });
+      this.hud.sync(this.state);
+    }
+
+    launchStage(index) {
+      if (!FH.ProgressionSystem.isStageUnlocked(this.state.progression, index)) {
+        return;
+      }
       this.audio.unlock();
-      this.loadStage(0, { preserveScore: false });
+      this.state.selectedStageIndex = index;
+      this.loadStage(index, { preserveScore: false, resetTries: true, recordTry: true });
       this.state.mode = 'playing';
       this.hud.sync(this.state);
     }
 
-    loadStage(index, { preserveScore }) {
+    startSelectedStage() {
+      this.launchStage(this.state.selectedStageIndex);
+    }
+
+    loadStage(index, { preserveScore, resetTries, recordTry }) {
       const clampedIndex = Math.max(0, Math.min(STAGES.length - 1, index));
       const stage = STAGES[clampedIndex];
       const prevScore = preserveScore ? this.state.score : 0;
@@ -68,6 +89,10 @@
       this.state.stageTime = 0;
       this.state.score = prevScore;
       this.state.hull = PHYSICS.bargeMaxHull;
+      this.state.maxTriesForStage = stage.maxTries;
+      if (resetTries) {
+        this.state.triesRemaining = stage.maxTries;
+      }
       this.state.tension = 0;
       this.state.overTensionTimer = 0;
       this.state.maxTensionReached = 0;
@@ -76,6 +101,10 @@
       this.state.particles = [];
       this.state.floatingTexts = [];
       this.state.shakeIntensity = 0;
+
+      if (recordTry) {
+        FH.ProgressionSystem.recordAttempt(this.state.progression, stage.id);
+      }
 
       this.state.current = {
         vx: stage.baseCurrentX,
@@ -96,8 +125,10 @@
 
     advanceStage() {
       this.audio.unlock();
-      if (this.state.stageIndex + 1 < STAGES.length) {
-        this.loadStage(this.state.stageIndex + 1, { preserveScore: true });
+      const nextIndex = this.state.stageIndex + 1;
+      if (nextIndex < STAGES.length && FH.ProgressionSystem.isStageUnlocked(this.state.progression, nextIndex)) {
+        this.state.selectedStageIndex = nextIndex;
+        this.loadStage(nextIndex, { preserveScore: true, resetTries: true, recordTry: true });
         this.state.mode = 'playing';
         this.hud.sync(this.state);
       } else {
@@ -106,17 +137,50 @@
       }
     }
 
+    retryAfterFailure() {
+      this.audio.unlock();
+      const hasTriesLeft = this.state.triesRemaining > 0;
+      this.loadStage(this.state.stageIndex, {
+        preserveScore: this.state.stageIndex > 0,
+        resetTries: !hasTriesLeft,
+        recordTry: true,
+      });
+      this.state.mode = 'playing';
+      this.hud.sync(this.state);
+    }
+
     restartStage() {
       if (this.state.mode === 'menu') return;
       this.audio.unlock();
-      this.loadStage(this.state.stageIndex, { preserveScore: this.state.stageIndex > 0 });
+      this.loadStage(this.state.stageIndex, {
+        preserveScore: this.state.stageIndex > 0,
+        resetTries: true,
+        recordTry: true,
+      });
       this.state.mode = 'playing';
       this.hud.sync(this.state);
     }
 
     returnToMenu() {
-      this.loadStage(0, { preserveScore: false });
+      this.state.selectedStageIndex = Math.min(
+        this.state.stageIndex,
+        this.state.progression.unlockedStageIndex
+      );
+      this.loadStage(this.state.selectedStageIndex, {
+        preserveScore: false,
+        resetTries: true,
+        recordTry: false,
+      });
       this.state.mode = 'menu';
+      this.hud.sync(this.state);
+    }
+
+    resetProgress() {
+      this.state.progression = FH.ProgressionSystem.reset();
+      this.state.bestScore = 0;
+      FH.State.saveBestScore(0);
+      this.state.selectedStageIndex = 0;
+      this.loadStage(0, { preserveScore: false, resetTries: true, recordTry: false });
       this.hud.sync(this.state);
     }
 
@@ -135,8 +199,12 @@
     }
 
     handleConfirm() {
-      if (this.state.mode === 'menu' || this.state.mode === 'gameover' || this.state.mode === 'victory') {
-        this.startNewGame();
+      if (this.state.mode === 'menu') {
+        this.startSelectedStage();
+      } else if (this.state.mode === 'gameover') {
+        this.retryAfterFailure();
+      } else if (this.state.mode === 'victory') {
+        this.returnToMenu();
       } else if (this.state.mode === 'stage-clear') {
         this.advanceStage();
       }
@@ -158,11 +226,18 @@
 
     handleGameOver(reason) {
       if (this.state.mode !== 'playing') return;
-      this.state.endReason = reason;
+      this.state.triesRemaining = Math.max(0, this.state.triesRemaining - 1);
+      this.state.endReason =
+        this.state.triesRemaining > 0
+          ? `${reason} (${this.state.triesRemaining} ${this.state.triesRemaining === 1 ? 'try' : 'tries'} left on this route.)`
+          : `${reason} All tries used for this route.`;
       this.state.shakeIntensity = 16;
       this.audio.playSnap();
+
       if (this.state.score > this.state.bestScore) {
         this.state.bestScore = this.state.score;
+        this.state.progression.bestScore = this.state.bestScore;
+        FH.ProgressionSystem.save(this.state.progression);
         FH.State.saveBestScore(this.state.bestScore);
       }
       this.state.mode = 'gameover';

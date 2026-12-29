@@ -16,14 +16,21 @@
     <!-- Active Gameplay HUD -->
     <header id="hud" class="hud hidden" aria-live="polite">
       <div class="hud-group hud-left">
-        <div class="hud-card">
-          <span class="hud-label">Route</span>
-          <strong id="hud-stage" class="hud-value">1 / 3</strong>
+        <div class="hud-card hud-route-card">
+          <div class="hud-route-top">
+            <span class="hud-label">Route</span>
+            <span id="hud-tier" class="tier-badge tier-calm">Calm</span>
+          </div>
+          <strong id="hud-stage" class="hud-value">1 / 5</strong>
           <span id="hud-stage-name" class="hud-sub">Quiet Inlet</span>
         </div>
         <div class="hud-card">
           <span class="hud-label">Distance</span>
-          <strong id="hud-distance" class="hud-value">850 m</strong>
+          <strong id="hud-distance" class="hud-value">868 m</strong>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Tries</span>
+          <strong id="hud-tries" class="hud-value">5 / 5</strong>
         </div>
       </div>
 
@@ -77,22 +84,49 @@
       </div>
     </div>
 
-    <!-- Menu Overlay -->
+    <!-- Menu / Route Selection Overlay -->
     <section id="overlay-menu" class="overlay">
-      <div class="panel">
-        <p class="eyebrow">Nordic Capstan Prototype</p>
+      <div class="panel panel-wide">
+        <p class="eyebrow">Nordic Capstan Campaign</p>
         <h1 class="title">Fjord Hauler</h1>
         <p class="subtitle">
-          Crank the dockside capstan to reel your cargo barge across drifting fjord currents.
-          Keep the hawser taut without snapping it, and steer clear of rocks and pack ice.
+          Master 5 escalating fjord routes. Clear each crossing to unlock the next, manage limited route tries, and keep your hawser below 100%.
         </p>
-        <div class="controls-summary">
-          <div><kbd>Space</kbd> or <kbd>Hold Click</kbd><span>Crank capstan &amp; haul</span></div>
-          <div><kbd>W</kbd>/<kbd>S</kbd> or <kbd>↑</kbd>/<kbd>↓</kbd><span>Steer barge rudder</span></div>
-          <div><kbd>P</kbd> / <kbd>Esc</kbd><span>Pause route</span></div>
+
+        <div class="progress-banner" aria-label="Campaign progression">
+          <div class="progress-stats">
+            <div>
+              <span class="hud-label">Routes Cleared</span>
+              <strong id="prog-completed">0 / 5</strong>
+            </div>
+            <div>
+              <span class="hud-label">Unlocked</span>
+              <strong id="prog-unlocked">1 / 5</strong>
+            </div>
+            <div>
+              <span class="hud-label">Stars</span>
+              <strong id="prog-stars">0 / 15</strong>
+            </div>
+            <div>
+              <span class="hud-label">Best Score</span>
+              <strong id="prog-best">0</strong>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="prog-bar-fill" class="progress-fill"></div>
+          </div>
         </div>
-        <div class="panel-actions">
-          <button id="btn-start" class="btn btn-primary" type="button">Launch Haul</button>
+
+        <div id="level-grid" class="level-grid" role="list" aria-label="Fjord routes"></div>
+
+        <div class="menu-footer">
+          <div class="selected-meta">
+            <span id="selected-route-desc" class="selected-desc"></span>
+          </div>
+          <div class="menu-actions">
+            <button id="btn-reset-progress" class="btn btn-ghost btn-inline" type="button">Reset Progress</button>
+            <button id="btn-start" class="btn btn-primary btn-inline" type="button">Launch Route 1</button>
+          </div>
         </div>
       </div>
     </section>
@@ -105,7 +139,7 @@
         <div class="panel-actions">
           <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
           <button id="btn-restart-pause" class="btn btn-secondary" type="button">Restart Route</button>
-          <button id="btn-menu-pause" class="btn btn-ghost" type="button">Main Menu</button>
+          <button id="btn-menu-pause" class="btn btn-ghost" type="button">Route Select</button>
         </div>
       </div>
     </section>
@@ -115,14 +149,16 @@
       <div class="panel panel-compact">
         <p class="eyebrow">Cargo Docked</p>
         <h2 id="clear-title" class="panel-title">Route Complete</h2>
+        <div id="clear-stars" class="stars-display" aria-label="Stars earned"></div>
+        <p id="clear-unlock" class="unlock-banner hidden"></p>
         <div class="stats-grid">
           <div class="stat-box">
             <span class="hud-label">Time</span>
             <strong id="clear-time">0.0s</strong>
           </div>
           <div class="stat-box">
-            <span class="hud-label">Hull Bonus</span>
-            <strong id="clear-hull-bonus">+0</strong>
+            <span class="hud-label">Route Bonus</span>
+            <strong id="clear-route-score">+0</strong>
           </div>
           <div class="stat-box">
             <span class="hud-label">Total Score</span>
@@ -131,6 +167,7 @@
         </div>
         <div class="panel-actions">
           <button id="btn-next-stage" class="btn btn-primary" type="button">Next Route</button>
+          <button id="btn-menu-clear" class="btn btn-ghost" type="button">Route Select</button>
         </div>
       </div>
     </section>
@@ -139,16 +176,17 @@
     <section id="overlay-end" class="overlay hidden">
       <div class="panel panel-compact">
         <p id="end-eyebrow" class="eyebrow">Voyage Ended</p>
-        <h2 id="end-title" class="panel-title">Hawser Snapped</h2>
+        <h2 id="end-title" class="panel-title">Haul Lost</h2>
+        <div id="end-stars" class="stars-display hidden" aria-label="Total stars earned"></div>
         <p id="end-reason" class="subtitle"></p>
         <div class="stats-grid">
           <div class="stat-box">
-            <span class="hud-label">Route Reached</span>
-            <strong id="end-stage">1 / 3</strong>
+            <span class="hud-label">Route</span>
+            <strong id="end-stage">1 / 5</strong>
           </div>
           <div class="stat-box">
-            <span class="hud-label">Final Score</span>
-            <strong id="end-score">0</strong>
+            <span id="end-third-label" class="hud-label">Tries Left</span>
+            <strong id="end-tries">0 / 5</strong>
           </div>
           <div class="stat-box">
             <span class="hud-label">Best</span>
@@ -156,8 +194,8 @@
           </div>
         </div>
         <div class="panel-actions">
-          <button id="btn-retry" class="btn btn-primary" type="button">Try Again</button>
-          <button id="btn-menu-end" class="btn btn-ghost" type="button">Main Menu</button>
+          <button id="btn-retry" class="btn btn-primary" type="button">Retry Route</button>
+          <button id="btn-menu-end" class="btn btn-ghost" type="button">Route Select</button>
         </div>
       </div>
     </section>
@@ -179,6 +217,7 @@
   <script src="src/entities/hazard.js"></script>
 
   <!-- Systems -->
+  <script src="src/systems/progression.js"></script>
   <script src="src/systems/waves.js"></script>
   <script src="src/systems/physics.js"></script>
   <script src="src/systems/scoring.js"></script>

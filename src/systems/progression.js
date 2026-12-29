@@ -110,6 +110,9 @@
   }
 
   function recordCompletion(progression, stageIndex, stage, { routeScore, totalScore, time, stars }) {
+    const hadNextLocked =
+      stageIndex + 1 < STAGES.length && !isStageUnlocked(progression, stageIndex + 1);
+
     const rec = getLevelRecord(progression, stage.id);
     rec.completed = true;
     rec.bestScore = Math.max(rec.bestScore, routeScore);
@@ -118,8 +121,6 @@
       rec.bestTime = time;
     }
 
-    const hadNextLocked =
-      stageIndex + 1 < STAGES.length && !isStageUnlocked(progression, stageIndex + 1);
     if (stageIndex + 1 < STAGES.length && stageIndex + 1 > progression.unlockedStageIndex) {
       progression.unlockedStageIndex = stageIndex + 1;
     }

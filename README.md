@@ -47,9 +47,10 @@ fjord capstan/
     │   ├── capstan.js          # Dockside capstan winch, rotating bars & hawser rope
     │   └── hazard.js           # Static/drifting obstacles (rocks, ice floes, timber logs)
     ├── systems/
+    │   ├── progression.js      # Unlock rules, per-level stats, stars & localStorage persistence
     │   ├── waves.js            # Fjord current oscillation and periodic wind gusts
-    │   ├── physics.js          # Tension build/cool, haul force, drag, bounds & collisions
-    │   └── scoring.js          # Route bonuses and high-score persistence
+    │   ├── physics.js          # Tension build/cool (tier-scaled), haul force, drag & collisions
+    │   └── scoring.js          # Star ratings, difficulty multipliers, route bonuses & best score
     ├── rendering/
     │   ├── palette.js          # Shared canvas colors aligned with CSS variables
     │   ├── background.js       # Fjord cliffs, pine silhouettes, timber pier & lanterns
@@ -60,6 +61,18 @@ fjord capstan/
     ├── game.js                 # Main controller orchestrating systems and state transitions
     └── main.js                 # Entry point bootstrapping the game on DOMContentLoaded
 ```
+
+## 5-Level Campaign & Progression
+
+| Route | Name | Difficulty Tier | Tries | Tension Scale | Score Multiplier | Unlock Requirement |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | Quiet Inlet | Calm | 5 | 0.88× | 1.0× | Unlocked by default |
+| 02 | Pine Narrows | Steady | 4 | 1.00× | 1.2× | Clear Route 1 |
+| 03 | Glacier Bend | Brisk | 4 | 1.10× | 1.45× | Clear Route 2 |
+| 04 | Storm Sound | Rough | 3 | 1.20× | 1.7× | Clear Route 3 |
+| 05 | Iron Maelstrom | Tempest | 3 | 1.30× | 2.0× | Clear Route 4 |
+
+Progress (unlocked routes, best score, best time, attempts, and 1–3 star ratings per route) is persisted in `localStorage` under `fjord_hauler_progression_v1` and can be reset from the Route Select screen.
 
 ## Extending the Game
 

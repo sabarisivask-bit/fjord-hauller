@@ -19,10 +19,13 @@
       barge.invulnTimer = Math.max(0, barge.invulnTimer - dt);
     }
 
-    // 2. Tension dynamics
+    // 2. Tension dynamics (scaled by current stage difficulty tier)
+    const stage = FH.Config.STAGES[state.stageIndex] || FH.Config.STAGES[0];
+    const tensionMult = stage.tensionBuildMultiplier || 1.0;
+
     if (input.hauling) {
       const gustExtra = current.gustFactor * PHYSICS.tensionBuildRate * PHYSICS.tensionGustMultiplier;
-      state.tension += (PHYSICS.tensionBuildRate + gustExtra) * dt;
+      state.tension += (PHYSICS.tensionBuildRate * tensionMult + gustExtra) * dt;
       capstan.spinSpeed += (4.8 - capstan.spinSpeed) * Math.min(1, dt * 8);
       eventBus.emit('audio:crank', state.tension / PHYSICS.maxTension);
     } else {

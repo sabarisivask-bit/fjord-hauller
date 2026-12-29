@@ -1,7 +1,7 @@
 (function (FH) {
   'use strict';
 
-  const { WORLD, PHYSICS, SCORING } = FH.Config;
+  const { WORLD, PHYSICS, STAGES, SCORING } = FH.Config;
 
   function loadBestScore() {
     try {
@@ -25,20 +25,35 @@
    * Creates a fresh central state object for the game session.
    */
   function createInitialState() {
+    const progression = FH.ProgressionSystem.load();
+    const legacyBest = loadBestScore();
+    const bestScore = Math.max(progression.bestScore, legacyBest);
+    progression.bestScore = bestScore;
+
+    const firstStage = STAGES[0];
+
     return {
       mode: 'menu', // 'menu' | 'playing' | 'paused' | 'stage-clear' | 'victory' | 'gameover'
+      progression,
+      selectedStageIndex: Math.min(progression.unlockedStageIndex, STAGES.length - 1),
       stageIndex: 0,
       stageTime: 0,
       worldTime: 0,
       score: 0,
-      bestScore: loadBestScore(),
+      bestScore,
+      triesRemaining: firstStage.maxTries,
+      maxTriesForStage: firstStage.maxTries,
       maxTensionReached: 0,
       endReason: '',
       lastClearSummary: {
         time: 0,
         hullBonus: 0,
+        routeScore: 0,
         totalScore: 0,
+        stars: 1,
+        multiplier: 1,
         stageName: '',
+        unlockedStageName: '',
       },
       muted: false,
       shakeIntensity: 0,
