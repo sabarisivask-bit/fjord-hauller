@@ -142,8 +142,16 @@
         inspRecAttempts: document.getElementById('insp-rec-attempts'),
 
         clearTitle: document.getElementById('clear-title'),
+        clearGrade: document.getElementById('clear-grade'),
+        clearRatingTitle: document.getElementById('clear-rating-title'),
         clearStars: document.getElementById('clear-stars'),
         clearUnlock: document.getElementById('clear-unlock'),
+        clearBBase: document.getElementById('clear-b-base'),
+        clearBTime: document.getElementById('clear-b-time'),
+        clearBHull: document.getElementById('clear-b-hull'),
+        clearBTension: document.getElementById('clear-b-tension'),
+        clearBGrade: document.getElementById('clear-b-grade'),
+        clearBMult: document.getElementById('clear-b-mult'),
         clearTime: document.getElementById('clear-time'),
         clearCombo: document.getElementById('clear-combo'),
         clearRouteScore: document.getElementById('clear-route-score'),
@@ -558,8 +566,20 @@
       // Stage clear overlay values
       if (state.mode === 'stage-clear') {
         const summary = state.lastClearSummary;
+        const rating = summary.rating || { grade: 'C', title: 'Safe Passage', bonus: 0 };
         this.el.clearTitle.textContent = `${summary.stageName} Cleared`;
+        this.el.clearGrade.textContent = rating.grade;
+        this.el.clearGrade.className = `rating-badge grade-${rating.grade.toLowerCase()}`;
+        this.el.clearRatingTitle.textContent = rating.title;
         this.el.clearStars.innerHTML = renderStarsMarkup(summary.stars);
+
+        this.el.clearBBase.textContent = `+${summary.stageBase || 0}`;
+        this.el.clearBTime.textContent = `+${summary.timeBonus || 0}`;
+        this.el.clearBHull.textContent = `+${summary.hullBonus || 0}`;
+        this.el.clearBTension.textContent = `+${summary.tensionBonus || 0}`;
+        this.el.clearBGrade.textContent = `+${(summary.gradeBonus || 0) + (summary.streakBonus || 0)}`;
+        this.el.clearBMult.textContent = `${(summary.multiplier || 1).toFixed(2)}×`;
+
         this.el.clearTime.textContent = `${summary.time.toFixed(1)}s`;
         this.el.clearCombo.textContent = `${summary.bestCombo || 0}×`;
         this.el.clearRouteScore.textContent = `+${summary.routeScore}`;

@@ -431,8 +431,23 @@
       <div class="panel panel-compact">
         <p class="eyebrow">Cargo Docked</p>
         <h2 id="clear-title" class="panel-title">Route Complete</h2>
-        <div id="clear-stars" class="stars-display" aria-label="Stars earned"></div>
+        <div class="rating-row">
+          <div id="clear-grade" class="rating-badge grade-a">A</div>
+          <div class="rating-meta">
+            <span class="hud-label">Performance</span>
+            <strong id="clear-rating-title">Seasoned Helmsman</strong>
+          </div>
+          <div id="clear-stars" class="stars-display" style="margin-bottom:0;" aria-label="Stars earned"></div>
+        </div>
         <p id="clear-unlock" class="unlock-banner hidden"></p>
+        <div id="clear-breakdown" class="bonus-breakdown">
+          <div><span>Base Route</span><strong id="clear-b-base">+500</strong></div>
+          <div><span>Time Bonus</span><strong id="clear-b-time">+0</strong></div>
+          <div><span>Hull Integrity</span><strong id="clear-b-hull">+0</strong></div>
+          <div><span>Clean Hawser</span><strong id="clear-b-tension">+0</strong></div>
+          <div><span>Grade &amp; Streak</span><strong id="clear-b-grade">+0</strong></div>
+          <div class="breakdown-mult"><span>Route Multiplier</span><strong id="clear-b-mult">1.0×</strong></div>
+        </div>
         <div class="stats-grid">
           <div class="stat-box">
             <span class="hud-label">Time</span>

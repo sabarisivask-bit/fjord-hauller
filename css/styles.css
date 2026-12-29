@@ -733,6 +733,102 @@ kbd {
   font-weight: 600;
 }
 
+/* Performance Rating & Bonus Breakdown */
+.rating-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+}
+
+.rating-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.rating-badge.grade-s {
+  background: linear-gradient(135deg, #f8da82, #c98f4b);
+  color: #121c22;
+  box-shadow: 0 0 18px rgba(240, 200, 108, 0.4);
+}
+
+.rating-badge.grade-a {
+  background: rgba(78, 184, 154, 0.24);
+  color: #84e8c9;
+  border: 1px solid rgba(78, 184, 154, 0.55);
+}
+
+.rating-badge.grade-b {
+  background: rgba(98, 179, 219, 0.22);
+  color: #8fd2f4;
+  border: 1px solid rgba(98, 179, 219, 0.48);
+}
+
+.rating-badge.grade-c {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--color-mist);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.rating-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.rating-meta strong {
+  font-size: 14px;
+  color: var(--color-frost);
+}
+
+.bonus-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+}
+
+.bonus-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-mist);
+}
+
+.bonus-breakdown strong {
+  color: var(--color-frost);
+  font-variant-numeric: tabular-nums;
+}
+
+.bonus-breakdown .breakdown-mult {
+  padding-top: 4px;
+  margin-top: 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bonus-breakdown .breakdown-mult strong {
+  color: var(--color-brass-bright);
+}
+
 @media (max-width: 860px) {
   .level-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

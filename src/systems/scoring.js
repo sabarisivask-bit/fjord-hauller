@@ -15,6 +15,24 @@
     return stars;
   }
 
+  function calculatePerformanceRating(state, stage, stars) {
+    const times = stage.starTimes || { twoStar: stage.targetTime * 1.3, threeStar: stage.targetTime };
+    const fullHull = state.hull === PHYSICS.bargeMaxHull;
+    const cleanTension = (state.maxTensionReached || 0) < 88;
+    const fastClear = state.stageTime <= times.threeStar;
+
+    if (stars === 3 && fullHull && cleanTension && (state.bestCombo || 0) >= 2) {
+      return { grade: 'S', title: 'Master Mariner', bonus: 300 };
+    }
+    if (stars === 3 || (fastClear && fullHull)) {
+      return { grade: 'A', title: 'Seasoned Helmsman', bonus: 150 };
+    }
+    if (stars === 2) {
+      return { grade: 'B', title: 'Steady Hauler', bonus: 50 };
+    }
+    return { grade: 'C', title: 'Safe Passage', bonus: 0 };
+  }
+
   function calculateStageBonus(state, stage) {
     const multiplier = stage.scoreMultiplier || 1.0;
     const timeSaved = Math.max(0, stage.targetTime - state.stageTime);
@@ -22,9 +40,12 @@
     const hullBonus = state.hull * SCORING.hullBonusEach;
     const tensionBonus = state.maxTensionReached < 92 ? SCORING.perfectTensionBonus : 0;
     const streakBonus = (state.routeStreak || 0) * (COMBO ? COMBO.routeStreakBonusEach : 0);
-    const rawTotal = SCORING.stageBase + timeBonus + hullBonus + tensionBonus + streakBonus;
-    const total = Math.round(rawTotal * multiplier);
     const stars = calculateStars(state, stage);
+    const rating = calculatePerformanceRating(state, stage, stars);
+
+    const rawTotal =
+      SCORING.stageBase + timeBonus + hullBonus + tensionBonus + streakBonus + rating.bonus;
+    const total = Math.round(rawTotal * multiplier);
 
     return {
       stageBase: SCORING.stageBase,
@@ -32,6 +53,8 @@
       hullBonus,
       tensionBonus,
       streakBonus,
+      gradeBonus: rating.bonus,
+      rating,
       bestCombo: state.bestCombo || 0,
       comboPointsEarned: state.comboPointsEarned || 0,
       multiplier,
@@ -65,11 +88,16 @@
 
     state.lastClearSummary = {
       time: state.stageTime,
+      stageBase: breakdown.stageBase,
+      timeBonus: breakdown.timeBonus,
       hullBonus: breakdown.hullBonus,
+      tensionBonus: breakdown.tensionBonus,
+      streakBonus: breakdown.streakBonus,
+      gradeBonus: breakdown.gradeBonus,
+      rating: breakdown.rating,
       routeScore: breakdown.total,
       comboPointsEarned: breakdown.comboPointsEarned,
       bestCombo: breakdown.bestCombo,
-      streakBonus: breakdown.streakBonus,
       totalScore: state.score,
       stars: breakdown.stars,
       multiplier: breakdown.multiplier,
@@ -82,6 +110,7 @@
 
   FH.ScoringSystem = {
     calculateStars,
+    calculatePerformanceRating,
     calculateStageBonus,
     applyStageComplete,
   };
