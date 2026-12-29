@@ -148,10 +148,15 @@
       this.state.current = {
         vx: stage.baseCurrentX,
         vy: 0,
+        localVx: 0,
+        localVy: 0,
+        localTorque: 0,
+        localDragBonus: 0,
         gustFactor: 0,
         gustTimer: 0,
         gustActive: false,
       };
+      this.state.currentZones = FH.WavesSystem.createZonesFromStage(stage);
 
       this.state.barge = FH.Barge.create(WORLD.bargeStartX, WORLD.height / 2);
       this.state.capstan = FH.Capstan.create(WORLD.dockX + 54, WORLD.height / 2);
@@ -463,7 +468,7 @@
 
       // Gently animate water & hazards behind landing/menu overlays for atmosphere
       if (this.state.mode === 'landing' || this.state.mode === 'menu') {
-        FH.Hazard.update(this.state.hazards, this.state.worldTime);
+        FH.Hazard.update(this.state.hazards, this.state.worldTime, dt);
         return;
       }
 
@@ -485,7 +490,7 @@
       const inputSnapshot = this.input.getSnapshot();
 
       FH.WavesSystem.updateCurrent(this.state, stage, dt, this.eventBus);
-      FH.Hazard.update(this.state.hazards, this.state.worldTime);
+      FH.Hazard.update(this.state.hazards, this.state.worldTime, dt);
       FH.PhysicsSystem.step(this.state, inputSnapshot, dt, this.eventBus);
       if (this.state.mode === 'playing') {
         FH.ComboSystem.update(this.state, dt, this.eventBus);

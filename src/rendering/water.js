@@ -77,6 +77,81 @@
     ctx.restore();
   }
 
+  function drawCurrentZones(ctx, state, palette) {
+    const zones = state.currentZones || [];
+    const t = state.worldTime;
+
+    for (let i = 0; i < zones.length; i++) {
+      const z = zones[i];
+      ctx.save();
+      ctx.translate(z.x, z.y);
+
+      if (z.type === 'jet') {
+        const hw = z.width * 0.5;
+        const hh = z.height * 0.5;
+        const ang = Math.atan2(z.vy, z.vx);
+
+        // Soft directional current ribbon
+        ctx.fillStyle = 'rgba(130, 214, 236, 0.1)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Animated flow chevrons
+        ctx.rotate(ang);
+        ctx.strokeStyle = 'rgba(210, 244, 252, 0.34)';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        for (let c = -2; c <= 2; c++) {
+          const offset = ((c * 34 + t * 58) % (z.width * 0.72)) - z.width * 0.36;
+          ctx.beginPath();
+          ctx.moveTo(offset - 8, -10);
+          ctx.lineTo(offset + 4, 0);
+          ctx.lineTo(offset - 8, 10);
+          ctx.stroke();
+        }
+      } else if (z.type === 'eddy') {
+        const dir = Math.sign(z.spin || 1);
+        ctx.fillStyle = 'rgba(14, 42, 58, 0.32)';
+        ctx.beginPath();
+        ctx.arc(0, 0, z.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rotating concentric swirl arcs
+        for (let r = 18; r <= z.radius - 8; r += 16) {
+          const rot = t * dir * (1.8 - r / (z.radius * 1.4)) + r;
+          ctx.strokeStyle = 'rgba(196, 236, 246, 0.34)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, rot, rot + Math.PI * 1.15);
+          ctx.stroke();
+        }
+      } else if (z.type === 'icefield') {
+        // Frosted brash-ice slush patch that slows the hull
+        ctx.fillStyle = 'rgba(202, 236, 246, 0.16)';
+        ctx.strokeStyle = 'rgba(224, 246, 252, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(0, 0, z.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = palette.brashIce;
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2 + t * 0.12;
+          const dist = z.radius * (0.35 + (k % 3) * 0.2);
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * dist, Math.sin(a) * dist, 4 + (k % 3) * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+  }
+
   function draw(ctx, state, palette) {
     const channelHeight = WORLD.channelBottom - WORLD.channelTop;
 
@@ -153,6 +228,9 @@
       ctx.stroke();
     }
     ctx.restore();
+
+    // Moving current jets, swirling eddies & brash-ice slush patches
+    drawCurrentZones(ctx, state, palette);
 
     // Passive drifting brash ice chips & pancake floes
     drawBrashIce(ctx, state, palette);

@@ -171,7 +171,7 @@
     // Gentle bow helm restoring moment keeps the barge controllable
     const headingTowardCapstan = Math.atan2(dirY, dirX);
     const angleDiff = headingTowardCapstan - barge.angle;
-    torque += angleDiff * (state.isHauling ? 2.4 : 1.15);
+    torque += angleDiff * (state.isHauling ? 2.4 : 1.15) + (current.localTorque || 0);
 
     // Anchor chain seabed holding tether & strain
     if (isAnchored) {
@@ -218,18 +218,24 @@
     const cosA = Math.cos(barge.angle);
     const sinA = Math.sin(barge.angle);
 
-    // Velocity relative to fjord water
-    const relVx = barge.vx - current.vx;
-    const relVy = barge.vy - current.vy;
+    // Velocity relative to fjord water (including local moving current jets & eddies)
+    const waterVx = current.vx + (current.localVx || 0);
+    const waterVy = current.vy + (current.localVy || 0);
+    const relVx = barge.vx - waterVx;
+    const relVy = barge.vy - waterVy;
 
     // Decompose into forward (along keel) and lateral (broadside) components
     const uForward = relVx * cosA + relVy * sinA;
     const vLateral = -relVx * sinA + relVy * cosA;
 
     const dragLong =
-      PHYSICS.waterDragX + (isAnchored ? PHYSICS.anchor.holdDragBonus : 0);
+      PHYSICS.waterDragX +
+      (current.localDragBonus || 0) +
+      (isAnchored ? PHYSICS.anchor.holdDragBonus : 0);
     const dragLat =
-      PHYSICS.waterDragY + (isAnchored ? PHYSICS.anchor.holdDragBonus * 0.72 : 0);
+      PHYSICS.waterDragY +
+      (current.localDragBonus || 0) * 0.75 +
+      (isAnchored ? PHYSICS.anchor.holdDragBonus * 0.72 : 0);
 
     // Hull resistance opposing water-relative motion
     const dragU = -uForward * dragLong * PHYSICS.hullMass;
@@ -328,12 +334,30 @@
 
   function checkCollisions(state, eventBus) {
     const barge = state.barge;
+    const cosA = Math.cos(barge.angle);
+    const sinA = Math.sin(barge.angle);
+    // Oriented hull keel segment (stern to bow) for accurate capsule collision
+    const halfKeel = 20;
+    const hullRadius = 20;
+    const ax = barge.x - cosA * halfKeel;
+    const ay = barge.y - sinA * halfKeel;
+    const bx = barge.x + cosA * halfKeel;
+    const by = barge.y + sinA * halfKeel;
+    const segDx = bx - ax;
+    const segDy = by - ay;
+    const segLenSq = segDx * segDx + segDy * segDy || 1;
+
     for (let i = 0; i < state.hazards.length; i++) {
       const h = state.hazards[i];
-      const dx = barge.x - h.x;
-      const dy = barge.y - h.y;
+      // Closest point on barge keel segment to hazard center
+      const t = clamp(((h.x - ax) * segDx + (h.y - ay) * segDy) / segLenSq, 0, 1);
+      const cx = ax + segDx * t;
+      const cy = ay + segDy * t;
+
+      const dx = cx - h.x;
+      const dy = cy - h.y;
       const dist = Math.hypot(dx, dy);
-      const minDist = barge.radius + h.radius - 4;
+      const minDist = hullRadius + h.radius - 2;
 
       if (dist < minDist) {
         const nx = dist > 0.001 ? dx / dist : -1;
@@ -342,9 +366,23 @@
 
         barge.x += nx * (overlap + 4);
         barge.y += ny * (overlap + 4);
-        barge.vx = nx * 115;
-        barge.vy = ny * 115;
-        barge.angularVel += (ny * 1.4 - nx * 0.6);
+
+        // Include iceberg's own drift velocity in impact impulse
+        const relVx = barge.vx - (h.vx || 0);
+        const relVy = barge.vy - (h.vy || 0);
+        const impactSpeed = Math.max(105, Math.hypot(relVx, relVy) * 0.65);
+
+        barge.vx = nx * impactSpeed + (h.vx || 0) * 0.3;
+        barge.vy = ny * impactSpeed + (h.vy || 0) * 0.3;
+        barge.angularVel += (ny * 1.4 - nx * 0.6) * (t > 0.5 ? 1.2 : 0.8);
+
+        // Dynamic icebergs deflect slightly on impact
+        if (h.type === 'ice') {
+          h.offsetX = (h.offsetX || 0) - nx * 16;
+          h.offsetY = (h.offsetY || 0) - ny * 16;
+          h.x -= nx * 6;
+          h.y -= ny * 6;
+        }
 
         if (barge.invulnTimer <= 0) {
           barge.invulnTimer = PHYSICS.hitInvulnDuration;
@@ -354,11 +392,15 @@
             FH.ComboSystem.breakCombo(state, 'COMBO LOST', eventBus);
           }
           eventBus.emit('audio:bump');
-          eventBus.emit('fx:splash', { x: h.x + nx * h.radius, y: h.y + ny * h.radius, count: 14 });
+          eventBus.emit('fx:splash', {
+            x: h.x + nx * h.radius,
+            y: h.y + ny * h.radius,
+            count: h.type === 'ice' ? 18 : 14,
+          });
           eventBus.emit('fx:text', {
             x: barge.x,
             y: barge.y - 38,
-            text: '-1 HULL',
+            text: h.type === 'ice' ? 'ICE STRIKE! -1' : '-1 HULL',
             color: '#df5846',
           });
 

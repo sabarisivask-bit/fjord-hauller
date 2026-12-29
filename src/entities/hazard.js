@@ -7,19 +7,48 @@
       type: def.type, // 'rock' | 'ice' | 'log'
       x: def.x,
       y: def.y,
+      baseX: def.x,
       baseY: def.y,
+      vx: 0,
+      vy: 0,
+      offsetX: 0,
+      offsetY: 0,
+      angle: 0,
       radius: def.radius,
+      driftX: def.driftX || 0,
       driftY: def.driftY || 0,
       speed: def.speed || 0,
+      rotSpeed: def.rotSpeed || 0,
       phase: index * 1.37,
     };
   }
 
-  function update(hazards, worldTime) {
+  function update(hazards, worldTime, dt = 1 / 60) {
     for (let i = 0; i < hazards.length; i++) {
       const h = hazards[i];
-      if (h.driftY > 0) {
-        h.y = h.baseY + Math.sin(worldTime * h.speed + h.phase) * h.driftY;
+      const prevX = h.x;
+      const prevY = h.y;
+
+      // Gently damp collision displacement back toward natural drift path
+      h.offsetX *= Math.max(0, 1 - dt * 1.6);
+      h.offsetY *= Math.max(0, 1 - dt * 1.6);
+
+      const targetX =
+        h.baseX +
+        (h.driftX > 0 ? Math.cos(worldTime * h.speed * 0.72 + h.phase) * h.driftX : 0) +
+        h.offsetX;
+      const targetY =
+        h.baseY +
+        (h.driftY > 0 ? Math.sin(worldTime * h.speed + h.phase) * h.driftY : 0) +
+        h.offsetY;
+
+      h.x = targetX;
+      h.y = targetY;
+      h.vx = dt > 0 ? (h.x - prevX) / dt : 0;
+      h.vy = dt > 0 ? (h.y - prevY) / dt : 0;
+
+      if (h.rotSpeed) {
+        h.angle += h.rotSpeed * dt;
       }
     }
   }
@@ -95,6 +124,8 @@
 
   function drawIce(ctx, h, palette) {
     const r = h.radius;
+    ctx.save();
+    ctx.rotate(h.angle || 0);
 
     // Visible submerged glacial turquoise keel
     ctx.fillStyle = palette.iceKeel;
@@ -140,6 +171,7 @@
     ctx.lineTo(r * 0.12, r * 0.32);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
   }
 
   function drawLog(ctx, h, palette, worldTime) {
