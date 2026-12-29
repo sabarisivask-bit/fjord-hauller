@@ -1,0 +1,36 @@
+(function (FH) {
+  'use strict';
+
+  class EventBus {
+    constructor() {
+      this._listeners = new Map();
+    }
+
+    on(eventName, handler) {
+      if (!this._listeners.has(eventName)) {
+        this._listeners.set(eventName, new Set());
+      }
+      this._listeners.get(eventName).add(handler);
+      return () => this.off(eventName, handler);
+    }
+
+    off(eventName, handler) {
+      const set = this._listeners.get(eventName);
+      if (set) {
+        set.delete(handler);
+      }
+    }
+
+    emit(eventName, payload) {
+      const set = this._listeners.get(eventName);
+      if (!set) return;
+      set.forEach((handler) => handler(payload));
+    }
+
+    clear() {
+      this._listeners.clear();
+    }
+  }
+
+  FH.EventBus = EventBus;
+})(window.FjordHauler = window.FjordHauler || {});

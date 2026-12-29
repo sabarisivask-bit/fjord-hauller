@@ -1,0 +1,258 @@
+(function (FH) {
+  'use strict';
+
+  const { WORLD, PHYSICS, STAGES } = FH.Config;
+
+  /**
+   * Main Game controller coordinating loop, state transitions, systems, audio, and UI.
+   */
+  class Game {
+    constructor(canvas) {
+      this.eventBus = new FH.EventBus();
+      this.audio = new FH.AudioEngine();
+      this.state = FH.State.createInitialState();
+      this.input = new FH.InputManager(canvas, this.eventBus);
+      this.renderer = new FH.Renderer(canvas);
+      this.hud = new FH.HudController(this.eventBus, this.input);
+
+      this.loop = new FH.GameLoop({
+        fixedDt: PHYSICS.fixedDt,
+        maxFrameDt: PHYSICS.maxFrameDt,
+        onUpdate: (dt) => this.update(dt),
+        onRender: () => this.render(),
+      });
+
+      this._wireEvents();
+      this.loadStage(0, { preserveScore: false });
+      this.state.mode = 'menu';
+      this.hud.sync(this.state);
+    }
+
+    _wireEvents() {
+      this.eventBus.on('action:start-game', () => this.startNewGame());
+      this.eventBus.on('action:next-stage', () => this.advanceStage());
+      this.eventBus.on('action:restart-stage', () => this.restartStage());
+      this.eventBus.on('action:return-menu', () => this.returnToMenu());
+      this.eventBus.on('action:toggle-pause', () => this.togglePause());
+      this.eventBus.on('action:toggle-mute', () => this.toggleMute());
+      this.eventBus.on('action:confirm', () => this.handleConfirm());
+
+      this.eventBus.on('stage:complete', () => this.handleStageComplete());
+      this.eventBus.on('game:over', ({ reason }) => this.handleGameOver(reason));
+
+      this.eventBus.on('audio:crank', (ratio) => this.audio.playCrankTick(ratio));
+      this.eventBus.on('audio:bump', () => this.audio.playBump());
+      this.eventBus.on('audio:gust', () => this.audio.playGustHorn());
+
+      this.eventBus.on('fx:splash', ({ x, y, count }) => this.spawnSplash(x, y, count));
+      this.eventBus.on('fx:text', ({ x, y, text, color }) => this.spawnFloatingText(x, y, text, color));
+    }
+
+    start() {
+      this.loop.start();
+    }
+
+    startNewGame() {
+      this.audio.unlock();
+      this.loadStage(0, { preserveScore: false });
+      this.state.mode = 'playing';
+      this.hud.sync(this.state);
+    }
+
+    loadStage(index, { preserveScore }) {
+      const clampedIndex = Math.max(0, Math.min(STAGES.length - 1, index));
+      const stage = STAGES[clampedIndex];
+      const prevScore = preserveScore ? this.state.score : 0;
+
+      this.state.stageIndex = clampedIndex;
+      this.state.stageTime = 0;
+      this.state.score = prevScore;
+      this.state.hull = PHYSICS.bargeMaxHull;
+      this.state.tension = 0;
+      this.state.overTensionTimer = 0;
+      this.state.maxTensionReached = 0;
+      this.state.isHauling = false;
+      this.state.endReason = '';
+      this.state.particles = [];
+      this.state.floatingTexts = [];
+      this.state.shakeIntensity = 0;
+
+      this.state.current = {
+        vx: stage.baseCurrentX,
+        vy: 0,
+        gustFactor: 0,
+        gustTimer: 0,
+        gustActive: false,
+      };
+
+      this.state.barge = FH.Barge.create(WORLD.bargeStartX, WORLD.height / 2);
+      this.state.capstan = FH.Capstan.create(WORLD.dockX + 54, WORLD.height / 2);
+      this.state.hazards = stage.hazards.map((def, i) => FH.Hazard.createFromDef(def, i));
+      this.state.distanceMeters = Math.max(
+        0,
+        Math.round((WORLD.bargeDockThresholdX - WORLD.bargeStartX) * WORLD.metersPerPixel)
+      );
+    }
+
+    advanceStage() {
+      this.audio.unlock();
+      if (this.state.stageIndex + 1 < STAGES.length) {
+        this.loadStage(this.state.stageIndex + 1, { preserveScore: true });
+        this.state.mode = 'playing';
+        this.hud.sync(this.state);
+      } else {
+        this.state.mode = 'victory';
+        this.hud.sync(this.state);
+      }
+    }
+
+    restartStage() {
+      if (this.state.mode === 'menu') return;
+      this.audio.unlock();
+      this.loadStage(this.state.stageIndex, { preserveScore: this.state.stageIndex > 0 });
+      this.state.mode = 'playing';
+      this.hud.sync(this.state);
+    }
+
+    returnToMenu() {
+      this.loadStage(0, { preserveScore: false });
+      this.state.mode = 'menu';
+      this.hud.sync(this.state);
+    }
+
+    togglePause() {
+      if (this.state.mode === 'playing') {
+        this.state.mode = 'paused';
+      } else if (this.state.mode === 'paused') {
+        this.state.mode = 'playing';
+      }
+      this.hud.sync(this.state);
+    }
+
+    toggleMute() {
+      this.state.muted = this.audio.toggleMute();
+      this.hud.sync(this.state);
+    }
+
+    handleConfirm() {
+      if (this.state.mode === 'menu' || this.state.mode === 'gameover' || this.state.mode === 'victory') {
+        this.startNewGame();
+      } else if (this.state.mode === 'stage-clear') {
+        this.advanceStage();
+      }
+    }
+
+    handleStageComplete() {
+      if (this.state.mode !== 'playing') return;
+      const stage = STAGES[this.state.stageIndex];
+      FH.ScoringSystem.applyStageComplete(this.state, stage);
+      this.audio.playDockBell();
+
+      if (this.state.stageIndex + 1 >= STAGES.length) {
+        this.state.mode = 'victory';
+      } else {
+        this.state.mode = 'stage-clear';
+      }
+      this.hud.sync(this.state);
+    }
+
+    handleGameOver(reason) {
+      if (this.state.mode !== 'playing') return;
+      this.state.endReason = reason;
+      this.state.shakeIntensity = 16;
+      this.audio.playSnap();
+      if (this.state.score > this.state.bestScore) {
+        this.state.bestScore = this.state.score;
+        FH.State.saveBestScore(this.state.bestScore);
+      }
+      this.state.mode = 'gameover';
+      this.hud.sync(this.state);
+    }
+
+    spawnSplash(x, y, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 45 + Math.random() * 120;
+        const life = 0.35 + Math.random() * 0.35;
+        this.state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 2.5 + Math.random() * 3.5,
+          life,
+          maxLife: life,
+        });
+      }
+    }
+
+    spawnFloatingText(x, y, text, color) {
+      this.state.floatingTexts.push({
+        x,
+        y,
+        text,
+        color: color || '#e8f1f2',
+        life: 0.95,
+        maxLife: 0.95,
+      });
+    }
+
+    updateEffects(dt) {
+      if (this.state.shakeIntensity > 0) {
+        this.state.shakeIntensity = Math.max(0, this.state.shakeIntensity - dt * 32);
+      }
+
+      for (let i = this.state.particles.length - 1; i >= 0; i--) {
+        const p = this.state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= Math.max(0, 1 - dt * 4);
+        p.vy *= Math.max(0, 1 - dt * 4);
+        p.life -= dt;
+        if (p.life <= 0) {
+          this.state.particles.splice(i, 1);
+        }
+      }
+
+      for (let i = this.state.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = this.state.floatingTexts[i];
+        ft.y -= dt * 38;
+        ft.life -= dt;
+        if (ft.life <= 0) {
+          this.state.floatingTexts.splice(i, 1);
+        }
+      }
+    }
+
+    update(dt) {
+      this.state.worldTime += dt;
+      this.updateEffects(dt);
+
+      // Gently animate water & hazards behind menu overlay for atmosphere
+      if (this.state.mode === 'menu') {
+        FH.Hazard.update(this.state.hazards, this.state.worldTime);
+        return;
+      }
+
+      if (this.state.mode !== 'playing') {
+        return;
+      }
+
+      this.state.stageTime += dt;
+      const stage = STAGES[this.state.stageIndex];
+      const inputSnapshot = this.input.getSnapshot();
+
+      FH.WavesSystem.updateCurrent(this.state, stage, dt, this.eventBus);
+      FH.Hazard.update(this.state.hazards, this.state.worldTime);
+      FH.PhysicsSystem.step(this.state, inputSnapshot, dt, this.eventBus);
+
+      this.hud.sync(this.state);
+    }
+
+    render() {
+      this.renderer.render(this.state);
+    }
+  }
+
+  FH.Game = Game;
+})(window.FjordHauler = window.FjordHauler || {});

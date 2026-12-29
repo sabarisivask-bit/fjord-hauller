@@ -1,0 +1,37 @@
+:root {
+  /* Nordic Fjord Palette */
+  --color-abyss: #0c1c26;
+  --color-slate-deep: #132a38;
+  --color-fjord-mid: #1c4154;
+  --color-fjord-bright: #2e677d;
+  --color-frost: #e8f1f2;
+  --color-mist: rgba(214, 232, 237, 0.72);
+  --color-mist-dim: rgba(182, 206, 214, 0.56);
+
+  /* Timber & Brass Accents */
+  --color-timber: #8f5c34;
+  --color-brass: #c98f4b;
+  --color-brass-bright: #e6b36a;
+
+  /* Status Colors */
+  --color-safe: #4eb89a;
+  --color-warn: #e9a944;
+  --color-danger: #df5846;
+
+  /* Surfaces & Borders */
+  --surface-glass: rgba(12, 28, 38, 0.74);
+  --surface-panel: rgba(13, 30, 41, 0.88);
+  --border-subtle: rgba(208, 229, 235, 0.16);
+  --border-strong: rgba(230, 179, 106, 0.42);
+
+  /* Typography */
+  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+
+  /* Layout */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-panel: 0 22px 54px rgba(3, 10, 15, 0.56);
+  --transition-fast: 140ms ease;
+}
